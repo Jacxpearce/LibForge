@@ -14,9 +14,20 @@ namespace ForgeToolGUI.Inspectors
 {
   public partial class ConversionInspector : Inspector
   {
+    // Added in code rather than the designer: also write the PKG's contents as a folder
+    readonly CheckBox extractedFolderCheckBox = new CheckBox
+    {
+      AutoSize = true,
+      Location = new System.Drawing.Point(345, 90),
+      Text = "Extracted folder too"
+    };
+
     public ConversionInspector()
     {
       InitializeComponent();
+      groupBox2.Controls.Add(extractedFolderCheckBox);
+      new ToolTip().SetToolTip(extractedFolderCheckBox,
+        "Also write the files inside the PKG (sce_sys + songs) to a folder named after the content ID, next to the PKG.");
     }
 
     void ClearState()
@@ -124,6 +135,13 @@ namespace ForgeToolGUI.Inspectors
           }
           log("Building PKG...");
           PkgCreator.BuildPkg(songs, contentIdTextBox.Text, descriptionBox.Text, euCheckBox.Checked, sfd.FileName, log);
+          if (extractedFolderCheckBox.Checked)
+          {
+            var folder = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(sfd.FileName), contentIdTextBox.Text);
+            log($"Writing extracted folder {folder}...");
+            PkgCreator.DLCSongsToFolder(songs, contentIdTextBox.Text, descriptionBox.Text, euCheckBox.Checked, folder);
+            log("Done!");
+          }
           foreach(var con in cons)
           {
             con.Dispose();

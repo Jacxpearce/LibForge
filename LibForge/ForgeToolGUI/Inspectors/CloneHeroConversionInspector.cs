@@ -24,6 +24,11 @@ namespace ForgeToolGUI.Inspectors
     readonly CheckBox euCheckBox = new CheckBox();
     readonly CheckBox volumeCheckBox = new CheckBox();
     readonly NumericUpDown qualityBox = new NumericUpDown();
+    readonly ComboBox outputBox = new ComboBox();
+
+    const string OutputPkg = "PKG file";
+    const string OutputFolder = "Extracted folder (sce_sys + songs)";
+    const string OutputBoth = "PKG file and extracted folder";
     readonly Button addFolderButton = new Button();
     readonly Button addSngButton = new Button();
     readonly Button clearButton = new Button();
@@ -168,11 +173,20 @@ namespace ForgeToolGUI.Inspectors
       options.Controls.Add(qualityRow, 1, 3);
       options.Controls.Add(volumeCheckBox, 2, 3);
 
+      outputBox.DropDownStyle = ComboBoxStyle.DropDownList;
+      outputBox.Items.AddRange(new object[] { OutputPkg, OutputFolder, OutputBoth });
+      outputBox.SelectedIndex = 0;
+      outputBox.Width = 260;
+      outputBox.SelectedIndexChanged += (s, e) =>
+        buildButton.Text = (string)outputBox.SelectedItem == OutputFolder ? "Build folder..." : "Build PKG...";
+      options.Controls.Add(L("Output:"), 0, 4);
+      options.Controls.Add(outputBox, 1, 4);
+
       buildButton.Text = "Build PKG...";
       buildButton.Width = 140;
       buildButton.Height = 30;
       buildButton.Click += buildButton_Click;
-      options.Controls.Add(buildButton, 3, 3);
+      options.Controls.Add(buildButton, 3, 4);
       root.Controls.Add(options, 0, 2);
 
       logBox.Dock = DockStyle.Fill;
@@ -243,17 +257,39 @@ namespace ForgeToolGUI.Inspectors
     {
       building = value;
       addFolderButton.Enabled = addSngButton.Enabled = clearButton.Enabled = !value;
-      idBox.Enabled = descriptionBox.Enabled = euCheckBox.Enabled = qualityBox.Enabled = volumeCheckBox.Enabled = !value;
+      idBox.Enabled = descriptionBox.Enabled = euCheckBox.Enabled = qualityBox.Enabled = volumeCheckBox.Enabled = outputBox.Enabled = !value;
       buildButton.Enabled = !value && songList.Items.Count > 0 && contentIdBox.Text.Length == 36;
     }
 
     async void buildButton_Click(object sender, EventArgs e)
     {
-      string output;
-      using (var sfd = new SaveFileDialog { FileName = contentIdBox.Text + ".pkg", Filter = "PS4 package (*.pkg)|*.pkg" })
+      var mode = (string)outputBox.SelectedItem;
+      bool writePkg = mode != OutputFolder;
+      bool writeFolder = mode != OutputPkg;
+      string pkgPath = null, folderPath = null;
+      if (writePkg)
       {
-        if (sfd.ShowDialog() != DialogResult.OK) return;
-        output = sfd.FileName;
+        using (var sfd = new SaveFileDialog { FileName = contentIdBox.Text + ".pkg", Filter = "PS4 package (*.pkg)|*.pkg" })
+        {
+          if (sfd.ShowDialog() != DialogResult.OK) return;
+          pkgPath = sfd.FileName;
+        }
+        if (writeFolder)
+          folderPath = Path.Combine(Path.GetDirectoryName(pkgPath), contentIdBox.Text);
+      }
+      else
+      {
+        using (var fbd = new FolderBrowserDialog { Description = "Where should the extracted folder go? A folder named after the content ID is created inside it." })
+        {
+          if (fbd.ShowDialog() != DialogResult.OK) return;
+          folderPath = Path.Combine(fbd.SelectedPath, contentIdBox.Text);
+        }
+      }
+      if (folderPath != null && Directory.Exists(folderPath) && Directory.EnumerateFileSystemEntries(folderPath).Any())
+      {
+        if (MessageBox.Show($"{folderPath} already exists. Files with the same names will be overwritten. Continue?",
+          "Folder exists", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+          return;
       }
       var paths = songList.Items.OfType<string>().ToList();
       var contentId = contentIdBox.Text;
@@ -279,9 +315,19 @@ namespace ForgeToolGUI.Inspectors
               Log("No songs could be converted.");
               return;
             }
-            Log("Building PKG...");
-            PkgCreator.BuildPkg(songs, contentId, desc, eu, output, Log);
-            Log($"Wrote {output} ({songs.Count} of {paths.Count} song(s)).");
+            if (folderPath != null)
+            {
+              Log("Writing extracted folder...");
+              PkgCreator.DLCSongsToFolder(songs, contentId, desc, eu, folderPath);
+              Log($"Wrote {folderPath}");
+            }
+            if (pkgPath != null)
+            {
+              Log("Building PKG...");
+              PkgCreator.BuildPkg(songs, contentId, desc, eu, pkgPath, Log);
+              Log($"Wrote {pkgPath}");
+            }
+            Log($"Converted {songs.Count} of {paths.Count} song(s).");
           }
           finally
           {

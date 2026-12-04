@@ -27,12 +27,18 @@ ForgeTool.exe ch2gp4 [same options] <input...> <output_dir>
   stereo pair.
 - `--jobs` sets how many songs convert at the same time. The default is the number of CPU
   cores, up to 6.
+- `--folder` also writes the extracted PKG contents to `<output_dir>\<content id>\`:
+  `sce_sys\param.sfo` plus `songs\<shortname>\...`, the same layout you get by extracting the
+  PKG with a PKG editor. `ch2folder` writes only the folder, with no PKG.
+
+The CON converter has the same option: `con2folder <input_con_or_folder> <output_dir>` on
+the command line, and an **Extracted folder too** checkbox in the GUI.
 
 **GUI**
 
 On ForgeToolGUI's start screen, click **Convert Clone Hero Songs to RB4** (it's also under
 **Tools → Convert Clone Hero songs to PKG**). Add folders or `.sng` files, or drag them
-onto the list, then click **Build PKG...**. The work runs in the background and the log
+onto the list, choose an **Output** (PKG file, extracted folder, or both), then build. The work runs in the background and the log
 shows progress and warnings.
 
 ## What gets converted, and how
