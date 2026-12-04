@@ -4,7 +4,22 @@ LibForge targets **.NET Framework 4.7.1** and is Windows-only (WinForms GUI,
 classic `packages.config` NuGet). All dependencies are vendored in
 `Dependencies/`, so no submodule step is needed.
 
-## Visual Studio (recommended)
+## PowerShell (easiest)
+
+From a PowerShell window in the repository folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+The script finds Visual Studio 2022 or the free Build Tools, restores NuGet packages,
+builds Release and copies the programs to `dist\ForgeTool` and `dist\ForgeToolGUI`.
+If the build fails, it lists the errors and saves the full log to `build.log`.
+
+- No Visual Studio? Add `-InstallBuildTools` to install the Build Tools with winget.
+- Other options: `-Clean` (delete old output first) and `-Configuration Debug`.
+
+## Visual Studio
 
 1. Install **Visual Studio 2022** (Community is fine) with the
    **.NET desktop development** workload.

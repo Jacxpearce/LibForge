@@ -262,3 +262,5 @@ __pycache__/
 # Prebuilt native Vorbis encoder (see Dependencies/LibForgeVorbis/README.md)
 !Dependencies/LibForgeVorbis/x64/
 !Dependencies/LibForgeVorbis/x86/
+dist/
+build.log
