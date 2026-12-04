@@ -4,6 +4,7 @@ This is our working fork of LibForge/ForgeTool, based on
 - Forked from upstream commit `31208f5` (Dec 26, 2024). Upstream is kept as the `upstream` git remote.
 - The DtxCS, GameArchives and LibOrbisPkg submodules are vendored into `Dependencies/`.
 - See [BUILDING.md](BUILDING.md) to build and [ARCHITECTURE.md](ARCHITECTURE.md) for a map of the code.
+- **New:** converts Clone Hero songs (folders and `.sng` files) to RB4 PKGs. See [CLONE_HERO.md](CLONE_HERO.md).
 
 # Original readme follows
 

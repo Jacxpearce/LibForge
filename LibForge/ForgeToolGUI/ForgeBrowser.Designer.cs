@@ -46,6 +46,7 @@
       this.exitToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.toolsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.convertCONToPKGToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+      this.convertCloneHeroToPKGToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.tabControl1 = new System.Windows.Forms.TabControl();
       this.splitContainer1 = new System.Windows.Forms.SplitContainer();
       this.contextMenuStrip1.SuspendLayout();
@@ -179,7 +180,8 @@
       // toolsToolStripMenuItem
       // 
       this.toolsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.convertCONToPKGToolStripMenuItem});
+            this.convertCONToPKGToolStripMenuItem,
+            this.convertCloneHeroToPKGToolStripMenuItem});
       this.toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
       this.toolsToolStripMenuItem.Size = new System.Drawing.Size(46, 20);
       this.toolsToolStripMenuItem.Text = "&Tools";
@@ -190,6 +192,13 @@
       this.convertCONToPKGToolStripMenuItem.Size = new System.Drawing.Size(207, 22);
       this.convertCONToPKGToolStripMenuItem.Text = "Convert CON files to PKG";
       this.convertCONToPKGToolStripMenuItem.Click += new System.EventHandler(this.convertCONToPKGToolStripMenuItem_Click);
+      // 
+      // convertCloneHeroToPKGToolStripMenuItem
+      // 
+      this.convertCloneHeroToPKGToolStripMenuItem.Name = "convertCloneHeroToPKGToolStripMenuItem";
+      this.convertCloneHeroToPKGToolStripMenuItem.Size = new System.Drawing.Size(207, 22);
+      this.convertCloneHeroToPKGToolStripMenuItem.Text = "Convert Clone Hero songs to PKG";
+      this.convertCloneHeroToPKGToolStripMenuItem.Click += new System.EventHandler(this.convertCloneHeroToPKGToolStripMenuItem_Click);
       // 
       // tabControl1
       // 
@@ -266,6 +275,7 @@
     private System.Windows.Forms.SplitContainer splitContainer1;
     private System.Windows.Forms.ToolStripMenuItem toolsToolStripMenuItem;
     private System.Windows.Forms.ToolStripMenuItem convertCONToPKGToolStripMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem convertCloneHeroToPKGToolStripMenuItem;
         private System.Windows.Forms.ContextMenuStrip contextMenuStrip1;
         private System.Windows.Forms.ToolStripMenuItem openToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem extractToolStripMenuItem;

@@ -11,7 +11,7 @@ classic `packages.config` NuGet). All dependencies are vendored in
 2. In the installer's *Individual components* tab, tick
    **.NET Framework 4.7.1 targeting pack**.
 3. Open `LibForge\LibForge.sln`.
-4. Right-click the solution → **Restore NuGet Packages** (pulls OpenTK and MSTest).
+4. Right-click the solution → **Restore NuGet Packages**. This downloads OpenTK, MSTest and the audio codecs used by the Clone Hero converter (NVorbis, NLayer, Concentus, OggVorbisEncoder), so it needs an internet connection the first time.
 5. Build → **Build Solution** (`Ctrl+Shift+B`).
 
 Outputs:

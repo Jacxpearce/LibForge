@@ -27,7 +27,7 @@ fuser_songfmt.md, rbsong_contents.txt, files-in-DLC-packages.md   research notes
 ```
 ForgeTool ─┐
            ├─> LibForge ─> DtxCS, GameArchives, LibOrbisPkg, MidiCS.dll
-ForgeToolGUI ┘                      (GUI also: OpenTK 3.0.1 via NuGet)
+ForgeToolGUI ┘   NuGet: NVorbis, NLayer, Concentus, OggVorbisEncoder (GUI also: OpenTK 3.0.1)
 LibForgeTests ─> LibForge
 ```
 
@@ -71,6 +71,7 @@ first, then model → reader → writer → (converter), then wire it into
 | `CSV/` | Forge CSV resources | Text |
 | `Engine/` | Forge entity/component object model (`DataTypes`, `Entity`, `GameObject`, `Property`) used by `.rbsong` and other entity resources |
 | `Fuser/` | Fuser `.uexp` assets, fusion patches, mogg samples | Inspect only |
+| `CloneHero/` | Clone Hero song folders and `.sng` files | Full conversion to RB4 songs (see [CLONE_HERO.md](CLONE_HERO.md)) |
 
 ## End-to-end: `con2pkg`
 
@@ -92,7 +93,7 @@ The headline feature, implemented in `Util/PkgCreator.cs`:
 
 - **ForgeTool** — `Program.cs` switches on the first argument (`rbmid2mid`,
   `mid2rbmid`, `tex2png`, `png2tex`, `mesh2obj`, `milo2lipsync`, `con2gp4`,
-  `con2pkg`, `con2rbvr`, `arkorder`, `arkbuild`, `dta2b`, `csv2txt`, plus
+  `con2pkg`, `ch2pkg`, `ch2gp4`, `con2rbvr`, `arkorder`, `arkbuild`, `dta2b`, `csv2txt`, plus
   debug verbs `test`, `simpletest`, `testrbsong`). New verbs go here.
 - **ForgeToolGUI** — `ForgeBrowser` opens a PKG/folder through GameArchives and
   shows a tree. `InspectorFactory` in `Inspectors/Inspector.cs` picks a loader by
@@ -108,4 +109,4 @@ The headline feature, implemented in `Util/PkgCreator.cs`:
 - RBVR `PART_KEYS` parsing is excluded from debug builds (it crashes).
 - `MidiCS.dll` ships as a binary only.
 - Tests are thin: three MIDI conversion tests and one RBMid file test.
-- Windows-only: .NET Framework 4.7.1, WinForms, packages.config NuGet.
+- Windows-only: .NET Framework 4.7.1 and WinForms. NuGet packages use PackageReference, except LibForgeTests, which still uses packages.config.
