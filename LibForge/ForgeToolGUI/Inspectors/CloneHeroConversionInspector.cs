@@ -25,6 +25,7 @@ namespace ForgeToolGUI.Inspectors
     readonly CheckBox volumeCheckBox = new CheckBox();
     readonly NumericUpDown qualityBox = new NumericUpDown();
     readonly ComboBox outputBox = new ComboBox();
+    readonly CheckBox shortFolderCheckBox = new CheckBox();
 
     const string OutputPkg = "PKG file";
     const string OutputFolder = "Extracted folder (sce_sys + songs)";
@@ -177,10 +178,17 @@ namespace ForgeToolGUI.Inspectors
       outputBox.Items.AddRange(new object[] { OutputPkg, OutputFolder, OutputBoth });
       outputBox.SelectedIndex = 0;
       outputBox.Width = 260;
+      shortFolderCheckBox.Text = "Name folder with the 16-char ID only";
+      shortFolderCheckBox.AutoSize = true;
+      shortFolderCheckBox.Enabled = false;
       outputBox.SelectedIndexChanged += (s, e) =>
+      {
         buildButton.Text = (string)outputBox.SelectedItem == OutputFolder ? "Build folder..." : "Build PKG...";
+        shortFolderCheckBox.Enabled = !building && (string)outputBox.SelectedItem != OutputPkg;
+      };
       options.Controls.Add(L("Output:"), 0, 4);
       options.Controls.Add(outputBox, 1, 4);
+      options.Controls.Add(shortFolderCheckBox, 2, 4);
 
       buildButton.Text = "Build PKG...";
       buildButton.Width = 140;
@@ -258,6 +266,7 @@ namespace ForgeToolGUI.Inspectors
       building = value;
       addFolderButton.Enabled = addSngButton.Enabled = clearButton.Enabled = !value;
       idBox.Enabled = descriptionBox.Enabled = euCheckBox.Enabled = qualityBox.Enabled = volumeCheckBox.Enabled = outputBox.Enabled = !value;
+      shortFolderCheckBox.Enabled = !value && (string)outputBox.SelectedItem != OutputPkg;
       buildButton.Enabled = !value && songList.Items.Count > 0 && contentIdBox.Text.Length == 36;
     }
 
@@ -267,6 +276,7 @@ namespace ForgeToolGUI.Inspectors
       bool writePkg = mode != OutputFolder;
       bool writeFolder = mode != OutputPkg;
       string pkgPath = null, folderPath = null;
+      var folderName = PkgCreator.ExtractedFolderName(contentIdBox.Text, shortFolderCheckBox.Checked);
       if (writePkg)
       {
         using (var sfd = new SaveFileDialog { FileName = contentIdBox.Text + ".pkg", Filter = "PS4 package (*.pkg)|*.pkg" })
@@ -275,14 +285,14 @@ namespace ForgeToolGUI.Inspectors
           pkgPath = sfd.FileName;
         }
         if (writeFolder)
-          folderPath = Path.Combine(Path.GetDirectoryName(pkgPath), contentIdBox.Text);
+          folderPath = Path.Combine(Path.GetDirectoryName(pkgPath), folderName);
       }
       else
       {
-        using (var fbd = new FolderBrowserDialog { Description = "Where should the extracted folder go? A folder named after the content ID is created inside it." })
+        using (var fbd = new FolderBrowserDialog { Description = "Where should the extracted folder go? A new folder for the package is created inside it." })
         {
           if (fbd.ShowDialog() != DialogResult.OK) return;
-          folderPath = Path.Combine(fbd.SelectedPath, contentIdBox.Text);
+          folderPath = Path.Combine(fbd.SelectedPath, folderName);
         }
       }
       if (folderPath != null && Directory.Exists(folderPath) && Directory.EnumerateFileSystemEntries(folderPath).Any())

@@ -417,6 +417,17 @@ SHORTNAMES
     /// Writes the files a PKG would contain, unpacked, the same layout as extracting the
     /// PKG with a PKG editor: dir\sce_sys\param.sfo and dir\songs\&lt;shortname&gt;\...
     /// </summary>
+    /// <summary>
+    /// Folder name for extracted output: the full content ID, or with shortName only the
+    /// 16-character part after "UP8802-CUSA02084_00-" / "EP8802-CUSA02901_00-".
+    /// </summary>
+    public static string ExtractedFolderName(string contentId, bool shortName)
+    {
+      if (!shortName) return contentId;
+      var dash = contentId.LastIndexOf('-');
+      return dash >= 0 ? contentId.Substring(dash + 1) : contentId;
+    }
+
     public static void DLCSongsToFolder(IList<DLCSong> songs, string contentId, string desc, bool eu, string dir)
     {
       var sceSys = Path.Combine(dir, "sce_sys");

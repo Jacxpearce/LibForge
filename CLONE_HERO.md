@@ -30,9 +30,13 @@ ForgeTool.exe ch2gp4 [same options] <input...> <output_dir>
 - `--folder` also writes the extracted PKG contents to `<output_dir>\<content id>\`:
   `sce_sys\param.sfo` plus `songs\<shortname>\...`, the same layout you get by extracting the
   PKG with a PKG editor. `ch2folder` writes only the folder, with no PKG.
+- `--short-folder-name` names that folder with only the 16-character ID, dropping the
+  `UP8802-CUSA02084_00-` (or `EP8802-CUSA02901_00-`) prefix.
 
 The CON converter has the same option: `con2folder <input_con_or_folder> <output_dir>` on
-the command line, and an **Extracted folder too** checkbox in the GUI.
+the command line, and an **Extracted folder too** checkbox in the GUI. Both converters also
+have the 16-character folder name option (`--short-folder-name` on the command line, a
+checkbox in the GUI).
 
 **GUI**
 

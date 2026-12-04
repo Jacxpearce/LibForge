@@ -337,6 +337,7 @@ namespace ForgeTool
             // what to write: a PKG, an extracted folder (the files inside the PKG), or both
             bool writePkg = makepkg && args[0] != "ch2folder";
             bool writeFolder = args[0] == "ch2folder";
+            bool shortFolderName = false;
             var i = 1;
             bool eu = false, padVols = true;
             string pkgId = null, pkgDesc = null;
@@ -366,6 +367,9 @@ namespace ForgeTool
                   continue;
                 case "--folder":
                   writeFolder = true;
+                  continue;
+                case "--short-folder-name":
+                  shortFolderName = true;
                   continue;
               }
               break;
@@ -415,7 +419,7 @@ namespace ForgeTool
               Directory.CreateDirectory(dest);
               if (writeFolder)
               {
-                var folder = Path.Combine(dest, contentId);
+                var folder = Path.Combine(dest, PkgCreator.ExtractedFolderName(contentId, shortFolderName));
                 PkgCreator.DLCSongsToFolder(songs, contentId, desc, eu, folder);
                 Console.WriteLine($"Wrote extracted files to {folder}");
               }
@@ -443,11 +447,12 @@ namespace ForgeTool
           {
             // con2folder [--scee] [--id ID] [--desc DESC] <input_con_or_folder> <output_dir>
             var i = 1;
-            bool eu = false;
+            bool eu = false, shortFolderName = false;
             string pkgId = null, pkgDesc = null;
             for (; i < args.Length; i++)
             {
               if (args[i] == "--scee") { eu = true; continue; }
+              if (args[i] == "--short-folder-name") { shortFolderName = true; continue; }
               if (args[i] == "--id") { pkgId = args[++i]; continue; }
               if (args[i] == "--desc") { pkgDesc = args[++i]; continue; }
               break;
@@ -486,7 +491,7 @@ namespace ForgeTool
             var datas = songs.Select(s => s.SongData).ToList();
             var identifier = pkgId ?? PkgCreator.GenId(datas);
             var contentId = eu ? $"EP8802-CUSA02901_00-{identifier}" : $"UP8802-CUSA02084_00-{identifier}";
-            var folder = Path.Combine(dest, contentId);
+            var folder = Path.Combine(dest, PkgCreator.ExtractedFolderName(contentId, shortFolderName));
             PkgCreator.DLCSongsToFolder(songs, contentId, pkgDesc ?? PkgCreator.GenDesc(datas), eu, folder);
             Console.WriteLine($"Wrote extracted files to {folder}");
           }
@@ -744,11 +749,12 @@ namespace ForgeTool
       Console.WriteLine("       --jobs <N> : how many songs to convert at once (default: CPU cores, max 6)");
       Console.WriteLine("       --no-volume-pad : don't lower audio volume by 3 dB");
       Console.WriteLine("       --folder : also write the extracted PKG contents (sce_sys\\, songs\\) to <output_dir>\\<content id>");
+      Console.WriteLine("       --short-folder-name : name that folder with only the 16-char ID (no UP8802-CUSA02084_00- prefix)");
       Console.WriteLine("  ch2folder [same options as ch2pkg] <input...> <output_dir>");
       Console.WriteLine("   - like ch2pkg, but only writes the extracted PKG contents to <output_dir>\\<content id>");
       Console.WriteLine("  ch2gp4 [same options as ch2pkg] <input...> <output_dir>");
       Console.WriteLine("   - like ch2pkg, but writes a .gp4 project and song files instead of a PKG");
-      Console.WriteLine("  con2folder [--scee] [--id 16CHARIDENTIFIER] [--desc \"Package Description\"] <input_con_or_folder> <output_dir>");
+      Console.WriteLine("  con2folder [--scee] [--id 16CHARIDENTIFIER] [--desc \"Package Description\"] [--short-folder-name] <input_con_or_folder> <output_dir>");
       Console.WriteLine("   - converts CON customs and writes the extracted PKG contents to <output_dir>\\<content id>");
       Console.WriteLine("  con2rbvr [--noark] [--prefix PREFIX] <input_con> <output_dir>");
       Console.WriteLine("   - converts a CON custom to a RBVR custom in the given game directory");
