@@ -56,8 +56,7 @@ function Find-MSBuild {
 
 $buildToolsArgs = '--wait --passive --norestart ' +
   '--add Microsoft.VisualStudio.Workload.ManagedDesktopBuildTools ' +
-  '--add Microsoft.Net.Component.4.7.1.TargetingPack ' +
-  '--add Microsoft.VisualStudio.Component.NuGet.BuildTools ' +
+    '--add Microsoft.VisualStudio.Component.NuGet.BuildTools ' +
   '--includeRecommended'
 
 # ---------------------------------------------------------------- MSBuild
@@ -74,23 +73,16 @@ if (-not $msbuild) {
   }
   if (-not $msbuild) {
     Write-Host ''
-    Write-Host 'MSBuild was not found. Either install Visual Studio 2022 with the ".NET desktop development"' -ForegroundColor Yellow
-    Write-Host 'workload and the ".NET Framework 4.7.1 targeting pack", or run this script again with:' -ForegroundColor Yellow
+    Write-Host 'MSBuild was not found. Either install Visual Studio (2022 or newer) with the' -ForegroundColor Yellow
+    Write-Host '".NET desktop development" workload, or run this script again with:' -ForegroundColor Yellow
     Write-Host '  powershell -ExecutionPolicy Bypass -File .\build.ps1 -InstallBuildTools' -ForegroundColor Yellow
     exit 1
   }
 }
 Write-Host "    $msbuild"
 
-# ---------------------------------------------------------------- Targeting pack check
-$refAssemblies = Join-Path ${env:ProgramFiles(x86)} 'Reference Assemblies\Microsoft\Framework\.NETFramework\v4.7.1'
-if (-not (Test-Path $refAssemblies)) {
-  Write-Host ''
-  Write-Host 'Warning: the .NET Framework 4.7.1 targeting pack does not seem to be installed.' -ForegroundColor Yellow
-  Write-Host 'If the build fails with MSB3644, add it in the Visual Studio Installer under' -ForegroundColor Yellow
-  Write-Host '"Individual components", or run this script with -InstallBuildTools.' -ForegroundColor Yellow
-  Write-Host ''
-}
+# The .NET Framework reference assemblies come from the Microsoft.NETFramework.ReferenceAssemblies
+# NuGet package during restore, so no targeting pack needs to be installed.
 
 # ---------------------------------------------------------------- Clean
 if ($Clean) {

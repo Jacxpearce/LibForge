@@ -23,8 +23,8 @@ If the build fails, it lists the errors and saves the full log to `build.log`.
 
 1. Install **Visual Studio 2022** (Community is fine) with the
    **.NET desktop development** workload.
-2. In the installer's *Individual components* tab, tick
-   **.NET Framework 4.7.1 targeting pack**.
+2. No .NET Framework targeting pack is needed: the projects get the reference
+   assemblies from NuGet (`Microsoft.NETFramework.ReferenceAssemblies`).
 3. Open `LibForge\LibForge.sln`.
 4. Right-click the solution → **Restore NuGet Packages**. This downloads OpenTK, MSTest and the audio codecs used by the Clone Hero converter (NVorbis, NLayer, Concentus, OggVorbisEncoder), so it needs an internet connection the first time.
 5. Build → **Build Solution** (`Ctrl+Shift+B`).
