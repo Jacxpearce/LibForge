@@ -1,6 +1,9 @@
-This is a fork of LibForge/ForgeTool by Maxton, with continuing work to fix bugs and add features.
+This is our working fork of LibForge/ForgeTool, based on
+[mtolly/LibForge](https://github.com/mtolly/LibForge) (itself a fork of Maxton's original).
 
-Download the latest build from [Appveyor](https://ci.appveyor.com/project/LlysiX/libforge/build/artifacts) or from the [releases page](https://github.com/mtolly/LibForge/releases) if the artifacts have expired
+- Forked from upstream commit `31208f5` (Dec 26, 2024). Upstream is kept as the `upstream` git remote.
+- The DtxCS, GameArchives and LibOrbisPkg submodules are vendored into `Dependencies/`.
+- See [BUILDING.md](BUILDING.md) to build and [ARCHITECTURE.md](ARCHITECTURE.md) for a map of the code.
 
 # Original readme follows
 
