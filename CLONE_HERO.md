@@ -30,18 +30,18 @@ ForgeTool.exe ch2gp4 [same options] <input...> <output_dir>
 - `--folder` also writes the extracted PKG contents to `<output_dir>\<content id>\`:
   `sce_sys\param.sfo` plus `songs\<shortname>\...`, the same layout you get by extracting the
   PKG with a PKG editor. `ch2folder` writes only the folder, with no PKG.
-- `--short-folder-name` names that folder with only the 16-character ID, dropping the
+- `--16-char-id` names that folder with only the 16-character ID, dropping the
   `UP8802-CUSA02084_00-` (or `EP8802-CUSA02901_00-`) prefix.
 
 The CON converter has the same option: `con2folder <input_con_or_folder> <output_dir>` on
 the command line, and an **Extracted folder** checkbox in the GUI. Both converters also
-have the **Short folder name** option (`--short-folder-name` on the command line).
+have the **16-Char ID** option (`--16-char-id` on the command line).
 
 **GUI**
 
 On ForgeToolGUI's start screen, click **Convert Clone Hero Songs to RB4** (it's also under
 **Tools → Convert Clone Hero songs to PKG**). Add folders or `.sng` files, or drag them
-onto the list, choose an **Output** (PKG file, Extracted folder, or both) and optionally **Short folder name**, then build. The work runs in the background and the log
+onto the list, choose an **Output** (PKG file, Extracted folder, or both) and optionally **16-Char ID**, then build. The work runs in the background and the log
 shows progress and warnings.
 
 ## What gets converted, and how

@@ -26,7 +26,7 @@ namespace ForgeToolGUI.Inspectors
     {
       AutoSize = true,
       Location = new System.Drawing.Point(280, 21),
-      Text = "Short folder name",
+      Text = "16-Char ID",
       Enabled = false
     };
 

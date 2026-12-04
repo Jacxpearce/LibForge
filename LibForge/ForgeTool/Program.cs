@@ -368,6 +368,7 @@ namespace ForgeTool
                 case "--folder":
                   writeFolder = true;
                   continue;
+                case "--16-char-id":
                 case "--short-folder-name":
                   shortFolderName = true;
                   continue;
@@ -452,7 +453,7 @@ namespace ForgeTool
             for (; i < args.Length; i++)
             {
               if (args[i] == "--scee") { eu = true; continue; }
-              if (args[i] == "--short-folder-name") { shortFolderName = true; continue; }
+              if (args[i] == "--16-char-id" || args[i] == "--short-folder-name") { shortFolderName = true; continue; }
               if (args[i] == "--id") { pkgId = args[++i]; continue; }
               if (args[i] == "--desc") { pkgDesc = args[++i]; continue; }
               break;
@@ -749,12 +750,12 @@ namespace ForgeTool
       Console.WriteLine("       --jobs <N> : how many songs to convert at once (default: CPU cores, max 6)");
       Console.WriteLine("       --no-volume-pad : don't lower audio volume by 3 dB");
       Console.WriteLine("       --folder : also write the extracted PKG contents (sce_sys\\, songs\\) to <output_dir>\\<content id>");
-      Console.WriteLine("       --short-folder-name : name that folder with only the 16-char ID (no UP8802-CUSA02084_00- prefix)");
+      Console.WriteLine("       --16-char-id : name that folder with only the 16-char ID (no UP8802-CUSA02084_00- prefix)");
       Console.WriteLine("  ch2folder [same options as ch2pkg] <input...> <output_dir>");
       Console.WriteLine("   - like ch2pkg, but only writes the extracted PKG contents to <output_dir>\\<content id>");
       Console.WriteLine("  ch2gp4 [same options as ch2pkg] <input...> <output_dir>");
       Console.WriteLine("   - like ch2pkg, but writes a .gp4 project and song files instead of a PKG");
-      Console.WriteLine("  con2folder [--scee] [--id 16CHARIDENTIFIER] [--desc \"Package Description\"] [--short-folder-name] <input_con_or_folder> <output_dir>");
+      Console.WriteLine("  con2folder [--scee] [--id 16CHARIDENTIFIER] [--desc \"Package Description\"] [--16-char-id] <input_con_or_folder> <output_dir>");
       Console.WriteLine("   - converts CON customs and writes the extracted PKG contents to <output_dir>\\<content id>");
       Console.WriteLine("  con2rbvr [--noark] [--prefix PREFIX] <input_con> <output_dir>");
       Console.WriteLine("   - converts a CON custom to a RBVR custom in the given game directory");

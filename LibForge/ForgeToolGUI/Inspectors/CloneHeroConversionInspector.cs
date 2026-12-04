@@ -178,7 +178,7 @@ namespace ForgeToolGUI.Inspectors
       outputBox.Items.AddRange(new object[] { OutputPkg, OutputFolder, OutputBoth });
       outputBox.SelectedIndex = 0;
       outputBox.Width = 260;
-      shortFolderCheckBox.Text = "Short folder name";
+      shortFolderCheckBox.Text = "16-Char ID";
       new ToolTip().SetToolTip(shortFolderCheckBox, "Name the extracted folder with only the 16-character ID (drops the UP8802-CUSA02084_00- / EP8802-CUSA02901_00- prefix).");
       shortFolderCheckBox.AutoSize = true;
       shortFolderCheckBox.Enabled = false;
