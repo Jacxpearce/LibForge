@@ -28,8 +28,8 @@ namespace ForgeToolGUI.Inspectors
     readonly CheckBox shortFolderCheckBox = new CheckBox();
 
     const string OutputPkg = "PKG file";
-    const string OutputFolder = "Extracted folder (sce_sys + songs)";
-    const string OutputBoth = "PKG file and extracted folder";
+    const string OutputFolder = "Extracted folder";
+    const string OutputBoth = "PKG file + Extracted folder";
     readonly Button addFolderButton = new Button();
     readonly Button addSngButton = new Button();
     readonly Button clearButton = new Button();
@@ -178,7 +178,8 @@ namespace ForgeToolGUI.Inspectors
       outputBox.Items.AddRange(new object[] { OutputPkg, OutputFolder, OutputBoth });
       outputBox.SelectedIndex = 0;
       outputBox.Width = 260;
-      shortFolderCheckBox.Text = "Name folder with the 16-char ID only";
+      shortFolderCheckBox.Text = "Short folder name";
+      new ToolTip().SetToolTip(shortFolderCheckBox, "Name the extracted folder with only the 16-character ID (drops the UP8802-CUSA02084_00- / EP8802-CUSA02901_00- prefix).");
       shortFolderCheckBox.AutoSize = true;
       shortFolderCheckBox.Enabled = false;
       outputBox.SelectedIndexChanged += (s, e) =>

@@ -19,14 +19,14 @@ namespace ForgeToolGUI.Inspectors
     {
       AutoSize = true,
       Location = new System.Drawing.Point(345, 90),
-      Text = "Extracted folder too"
+      Text = "Extracted folder"
     };
 
     readonly CheckBox shortFolderCheckBox = new CheckBox
     {
       AutoSize = true,
       Location = new System.Drawing.Point(280, 21),
-      Text = "16-char folder name",
+      Text = "Short folder name",
       Enabled = false
     };
 
@@ -37,7 +37,7 @@ namespace ForgeToolGUI.Inspectors
       groupBox2.Controls.Add(shortFolderCheckBox);
       extractedFolderCheckBox.CheckedChanged += (s, e) => shortFolderCheckBox.Enabled = extractedFolderCheckBox.Checked;
       new ToolTip().SetToolTip(shortFolderCheckBox,
-        "Name the extracted folder with only the 16 characters after UP8802-CUSA02084_00- (or EP8802-CUSA02901_00-).");
+        "Name the extracted folder with only the 16-character ID (drops the UP8802-CUSA02084_00- / EP8802-CUSA02901_00- prefix).");
       new ToolTip().SetToolTip(extractedFolderCheckBox,
         "Also write the files inside the PKG (sce_sys + songs) to a folder named after the content ID, next to the PKG.");
     }
