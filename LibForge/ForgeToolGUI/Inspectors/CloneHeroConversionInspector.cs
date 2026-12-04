@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -156,7 +156,7 @@ namespace ForgeToolGUI.Inspectors
       qualityBox.Increment = 0.1M;
       qualityBox.Minimum = -0.1M;
       qualityBox.Maximum = 1.0M;
-      qualityBox.Value = 0.5M;
+      qualityBox.Value = 0.7M;
       qualityBox.Width = 60;
       volumeCheckBox.Text = "Lower volume 3 dB";
       volumeCheckBox.Checked = true;
@@ -266,7 +266,7 @@ namespace ForgeToolGUI.Inspectors
         PadVolumes = volumeCheckBox.Checked
       };
       SetBuilding(true);
-      Log($"Converting {paths.Count} song(s). Audio encoding can take a minute or two per song.");
+      Log($"Converting {paths.Count} song(s)...");
       try
       {
         await Task.Run(() =>

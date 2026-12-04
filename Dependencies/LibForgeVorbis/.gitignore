@@ -1,0 +1,4 @@
+x64/obj/
+x86/obj/
+x64/msvcrt.lib
+x86/msvcrt.lib

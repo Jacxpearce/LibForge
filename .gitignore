@@ -259,3 +259,6 @@ paket-files/
 # Python Tools for Visual Studio (PTVS)
 __pycache__/
 *.pyc
+# Prebuilt native Vorbis encoder (see Dependencies/LibForgeVorbis/README.md)
+!Dependencies/LibForgeVorbis/x64/
+!Dependencies/LibForgeVorbis/x86/

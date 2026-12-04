@@ -16,12 +16,17 @@ Audio stems can be `.ogg` (Vorbis or Opus), `.opus`, `.mp3` or `.wav`.
 **Command line**
 
 ```
-ForgeTool.exe ch2pkg [--scee] [--id 16CHARIDENTIFIER] [--desc "Description"] [--quality 0.5] [--no-volume-pad] <input...> <output_dir>
+ForgeTool.exe ch2pkg [--scee] [--id 16CHARIDENTIFIER] [--desc "Description"] [--quality 0.7] [--jobs N] [--no-volume-pad] <input...> <output_dir>
 ForgeTool.exe ch2gp4 [same options] <input...> <output_dir>
 ```
 
 `ch2pkg` writes `<content id>.pkg` into the output folder. `ch2gp4` writes a
 `.gp4` project and the song files instead.
+
+- `--quality` sets Vorbis quality from -0.1 to 1.0. The default 0.7 is about 224 kbps per
+  stereo pair.
+- `--jobs` sets how many songs convert at the same time. The default is the number of CPU
+  cores, up to 6.
 
 **GUI**
 
@@ -61,6 +66,13 @@ drum mixes:
 
 **Lipsync.** Clone Hero songs have no lip sync, so a silent one is generated.
 
+**Encoding speed.** Audio is encoded by `LibForgeVorbis.dll`, which is the official libvorbis
+compiled for this project (see `Dependencies/LibForgeVorbis`). The build copies it into `x64\`
+and `x86\` folders next to the program. On Linux, the same code encoded 60 seconds of
+14-channel audio in about 5 seconds on one core. If the DLL is missing or fails to load,
+the converter logs a note and falls back to the much slower pure-C# encoder. Songs also
+convert in parallel, one per CPU core.
+
 ## Code map
 
 All of the new code is in `LibForge/LibForge/CloneHero/`:
@@ -76,7 +88,8 @@ All of the new code is in `LibForge/LibForge/CloneHero/`:
 | `RockBandMidiAdapter.cs` | All of the Clone Hero → Rock Band chart fixes |
 | `Audio/AudioSources.cs` | Decoders (NVorbis, NLayer, Concentus, WAV) plus stereo, resample, offset and mix stages |
 | `Audio/AudioPlanner.cs` | Maps stems to mogg channels and builds the DTA `tracks`/`pans`/`vols` |
-| `Audio/MoggWriter.cs` | Multichannel Vorbis encode (OggVorbisEncoder) and the mogg header/seek table |
+| `Audio/MoggWriter.cs` | Multichannel Vorbis encode (native libvorbis, or OggVorbisEncoder as a fallback) and the mogg header/seek table |
+| `Audio/NativeVorbis.cs` | Loads `LibForgeVorbis.dll` for the right CPU architecture |
 | `CloneHeroConverter.cs` | Ties everything together into a `DLCSong`; builds the `songs.dta` entry |
 
 The command-line verbs are in `ForgeTool/Program.cs`. The GUI tab is
@@ -93,5 +106,5 @@ errors on the first build, and test on a console before sharing packages. Things
 4. A chart with only Expert: the generated lower difficulties
 5. A 5-lane drum chart
 
-Known gaps: no venue or lighting, no lip sync, no vocal pitches from `.chart`, and audio
-encoding is slow (pure managed Vorbis, roughly a minute or two per song).
+Known gaps: no venue or lighting, no lip sync, and no vocal pitches from `.chart`.
+`LibForgeVorbis.dll` has been tested on Linux built from the same source, but not yet on Windows.

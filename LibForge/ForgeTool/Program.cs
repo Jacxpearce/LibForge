@@ -336,7 +336,8 @@ namespace ForgeTool
             var i = 1;
             bool eu = false, padVols = true;
             string pkgId = null, pkgDesc = null;
-            float quality = 0.5f;
+            float quality = 0.7f;
+            int jobs = 0;
             for (; i < args.Length; i++)
             {
               switch (args[i])
@@ -355,6 +356,9 @@ namespace ForgeTool
                   continue;
                 case "--no-volume-pad":
                   padVols = false;
+                  continue;
+                case "--jobs":
+                  jobs = int.Parse(args[++i], CultureInfo.InvariantCulture);
                   continue;
               }
               break;
@@ -381,6 +385,7 @@ namespace ForgeTool
               AudioQuality = quality,
               PadVolumes = padVols
             };
+            if (jobs > 0) options.MaxParallelSongs = jobs;
             try
             {
               var songs = CloneHeroConverter.ConvertSongs(inputs, options, Console.WriteLine);
@@ -668,9 +673,10 @@ namespace ForgeTool
       Console.WriteLine("       --scee : make an EU package");
       Console.WriteLine("       --id <16CHARIDENTIFIER> : set the customizable part of the Package ID/Filename");
       Console.WriteLine("       --desc \"Package Description\" : set the description of the package");
-      Console.WriteLine("  ch2pkg [--scee] [--id 16CHARIDENTIFIER] [--desc \"Package Description\"] [--quality 0.5] [--no-volume-pad] <input...> <output_dir>");
+      Console.WriteLine("  ch2pkg [--scee] [--id 16CHARIDENTIFIER] [--desc \"Package Description\"] [--quality 0.7] [--jobs N] [--no-volume-pad] <input...> <output_dir>");
       Console.WriteLine("   - converts Clone Hero songs (song folders, .sng files, or a folder of them) to a PS4 PKG");
-      Console.WriteLine("       --quality <-0.1 to 1.0> : Vorbis audio quality (default 0.5)");
+      Console.WriteLine("       --quality <-0.1 to 1.0> : Vorbis audio quality (default 0.7)");
+      Console.WriteLine("       --jobs <N> : how many songs to convert at once (default: CPU cores, max 6)");
       Console.WriteLine("       --no-volume-pad : don't lower audio volume by 3 dB");
       Console.WriteLine("  ch2gp4 [same options as ch2pkg] <input...> <output_dir>");
       Console.WriteLine("   - like ch2pkg, but writes a .gp4 project and song files instead of a PKG");

@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using DtxCS;
 using DtxCS.DataTypes;
 using LibForge.CloneHero.Audio;
@@ -20,8 +21,10 @@ namespace LibForge.CloneHero
   {
     /// <summary>Folder for the generated .mogg files. They must stay until the PKG is built.</summary>
     public string WorkDir = Path.Combine(Path.GetTempPath(), "forgetool_ch_work");
-    /// <summary>Vorbis quality from -0.1 to 1.0 (0.5 is roughly 160 kbps per stereo pair).</summary>
-    public float AudioQuality = 0.5f;
+    /// <summary>Vorbis quality from -0.1 to 1.0 (0.7 is roughly 224 kbps per stereo pair).</summary>
+    public float AudioQuality = 0.7f;
+    /// <summary>How many songs to convert at the same time. Each song uses about one CPU core.</summary>
+    public int MaxParallelSongs = Math.Max(1, Math.Min(Environment.ProcessorCount, 6));
     /// <summary>Lower all channel volumes by 3 dB, like the CON converter's default.</summary>
     public bool PadVolumes = true;
   }
@@ -49,22 +52,33 @@ namespace LibForge.CloneHero
 
     public static List<DLCSong> ConvertSongs(IEnumerable<string> paths, CloneHeroConvertOptions options, Action<string> log, Action<string> warn = null)
     {
-      var songs = new List<DLCSong>();
+      options = options ?? new CloneHeroConvertOptions();
+      log = log ?? (_ => { });
+      var list = paths.ToList();
+      var results = new DLCSong[list.Count];
       var usedShortnames = new HashSet<string>();
-      foreach (var path in paths)
+      var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, options.MaxParallelSongs) };
+      if (list.Count > 1 && parallel.MaxDegreeOfParallelism > 1)
+        log($"Converting {list.Count} songs, up to {Math.Min(list.Count, parallel.MaxDegreeOfParallelism)} at a time.");
+      Parallel.For(0, list.Count, parallel, i =>
       {
+        var path = list[i];
+        var label = Path.GetFileName(path.TrimEnd('\\', '/'));
         try
         {
-          log($"Converting {path}...");
-          var label = Path.GetFileName(path.TrimEnd('\\', '/'));
-          songs.Add(ConvertSong(path, options, log, msg => (warn ?? log)($"Warning ({label}): {msg}"), usedShortnames));
+          log($"[{label}] converting {path}...");
+          results[i] = ConvertSong(path, options,
+            msg => log($"[{label}] {msg.TrimStart()}"),
+            msg => (warn ?? log)($"[{label}] Warning: {msg}"),
+            usedShortnames);
+          log($"[{label}] done.");
         }
         catch (Exception e)
         {
-          log($"Error converting {path}: {e.Message}");
+          log($"[{label}] Error: {e.Message}");
         }
-      }
-      return songs;
+      });
+      return results.Where(r => r != null).ToList();
     }
 
     /// <param name="usedShortnames">Shortnames already in the package; the new song's is added. Prevents collisions.</param>
@@ -130,9 +144,12 @@ namespace LibForge.CloneHero
       var shortname = MakeShortname(artist, name);
       if (usedShortnames != null)
       {
-        var baseName = shortname;
-        for (int n = 2; !usedShortnames.Add(shortname); n++)
-          shortname = baseName + "_" + n;
+        lock (usedShortnames)
+        {
+          var baseName = shortname;
+          for (int n = 2; !usedShortnames.Add(shortname); n++)
+            shortname = baseName + "_" + n;
+        }
       }
 
       // ---------- Audio ----------
@@ -140,7 +157,7 @@ namespace LibForge.CloneHero
       var moggPath = Path.Combine(options.WorkDir, shortname + "_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".mogg");
       AudioPlan plan;
       long frames;
-      log($"  mixing and encoding audio...");
+      log("mixing and encoding audio...");
       using (plan = AudioPlanner.Plan(src, hasPart, delayMs, warn))
       {
         frames = MoggWriter.Write(plan.Stems, plan.SampleRate, moggPath, options.AudioQuality, log);
