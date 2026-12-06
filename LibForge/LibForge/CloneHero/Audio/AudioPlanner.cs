@@ -165,6 +165,19 @@ namespace LibForge.CloneHero.Audio
       AddInstrument("guitar", "guitar");
       AddInstrument("vocals", "vocals", "vocals_1", "vocals_2");
 
+      // Every charted part needs audio channels of its own: Rock Band 4 looks up the playing
+      // instrument's channels (to mute them on a miss) and crashes when the part has none, as
+      // in a song with only song.ogg. Such a part gets two silent channels; drums go first, as
+      // the drum mixes expect.
+      foreach (var role in new[] { "drum", "bass", "guitar", "vocals" })
+      {
+        if (!hasPart(role) || plan.Stems.Any(s => s.Role == role)) continue;
+        var silent = new AudioStem { Role = role, Channels = 2, Source = new SilentSource(rate) };
+        if (role == "drum") { plan.Stems.Insert(0, silent); plan.DrumMix = 0; }
+        else plan.Stems.Add(silent);
+        warn($"No {role} audio of its own: the {role} part gets silent channels.");
+      }
+
       // Everything left (song, keys, rhythm, crowd) is backing audio
       foreach (var name in opened.Keys.ToList())
         backing.Add(Take(name));

@@ -235,6 +235,17 @@ namespace LibForge.CloneHero.Audio
     public void Dispose() => br.Dispose();
   }
 
+  /// <summary>Stereo silence that ends at once: the mogg writer pads an ended stem with silence
+  /// to the end of the song.</summary>
+  class SilentSource : IAudioSource
+  {
+    public SilentSource(int sampleRate) { SampleRate = sampleRate; }
+    public int Channels => 2;
+    public int SampleRate { get; }
+    public int Read(float[] buffer, int offset, int frames) => 0;
+    public void Dispose() { }
+  }
+
   /// <summary>Converts any channel count to stereo.</summary>
   class StereoSource : IAudioSource
   {
