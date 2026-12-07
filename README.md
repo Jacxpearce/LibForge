@@ -1,6 +1,26 @@
-This is a fork of LibForge/ForgeTool by Maxton, with continuing work to fix bugs and add features.
+# LibForge with Clone Hero conversion
 
-Download the latest build from [Appveyor](https://ci.appveyor.com/project/LlysiX/libforge/build/artifacts) or from the [releases page](https://github.com/mtolly/LibForge/releases) if the artifacts have expired
+A fork of [mtolly/LibForge](https://github.com/mtolly/LibForge) (itself a fork of Maxton's
+original) that adds **Clone Hero → Rock Band 4** conversion to ForgeTool and ForgeToolGUI.
+
+**Download:** get the latest build from this repository's **Releases** page. Unzip it and run
+`ForgeToolGUI\ForgeToolGUI.exe` (or `ForgeTool\ForgeTool.exe` from a command prompt). It
+needs Windows with .NET Framework 4.7.1 or newer, which Windows 10 and 11 already have.
+
+## What's new in this fork
+
+- **Clone Hero songs to RB4:** song folders (`notes.mid` or `notes.chart`) and `.sng` files
+  are converted to a PS4 PKG, the same way LibForge already converts RB3 CON customs. See
+  [CLONE_HERO.md](CLONE_HERO.md) for what's converted and how.
+- **Fast audio:** stems are mixed and encoded into a multichannel mogg with a bundled native
+  libvorbis, and songs convert in parallel.
+- **Extracted folder output:** write the PKG's contents (`sce_sys` + `songs`) as plain files,
+  for CON and Clone Hero conversions, optionally named with just the 16-character ID.
+- **Easier building:** dependencies are vendored (no submodules), and `build.ps1` builds
+  everything in one command. See [BUILDING.md](BUILDING.md).
+
+[ARCHITECTURE.md](ARCHITECTURE.md) is a map of the code. Third-party licenses are listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 # Original readme follows
 

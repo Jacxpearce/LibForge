@@ -1,3 +1,20 @@
+# 20261207 (Clone Hero fork)
+
+First release of this fork.
+
+* Adds Clone Hero to RB4 conversion: `ch2pkg`, `ch2gp4` and `ch2folder` in ForgeTool, plus a
+  "Convert Clone Hero Songs to RB4" tab in ForgeToolGUI. Reads song folders (`notes.mid` /
+  `notes.chart`) and `.sng` files. See CLONE_HERO.md.
+* Charted parts with no audio of their own get silent channels, which fixes an RB4 crash
+  on songs that only have `song.ogg`.
+* Multichannel mogg encoding with a bundled native libvorbis (LibForgeVorbis.dll), with a
+  managed fallback. Songs convert in parallel. Default Vorbis quality is 0.7.
+* Extracted folder output (`--folder`, `ch2folder`, `con2folder`, and GUI options) with an
+  optional 16-Char ID folder name.
+* Fixes writing over an existing, larger file leaving stale bytes at its end.
+* Vendors the DtxCS, GameArchives and LibOrbisPkg submodules; builds with newer Visual Studio
+  / Build Tools without .NET Framework targeting packs; adds `build.ps1`.
+
 # 20220228
 
 * (hopefully) fix converting pack CONs to RBVR with ForgeTool (@InvoxiPlayGames)
