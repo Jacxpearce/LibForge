@@ -292,26 +292,26 @@ SHORTNAMES
       var shortname = song.SongData.Shortname;
       var songPath = Path.Combine(dir, "songs", shortname);
       Directory.CreateDirectory(songPath);
-      using (var lipsyncFile = File.OpenWrite(Path.Combine(songPath, $"{shortname}.lipsync_ps4")))
+      using (var lipsyncFile = File.Create(Path.Combine(songPath, $"{shortname}.lipsync_ps4")))
       {
         new LipsyncWriter(lipsyncFile).WriteStream(song.Lipsync);
       }
-      using (var mogg = File.OpenWrite(Path.Combine(songPath, $"{shortname}.mogg")))
+      using (var mogg = File.Create(Path.Combine(songPath, $"{shortname}.mogg")))
       using (var conMogg = song.Mogg.GetStream())
       {
         conMogg.CopyTo(mogg);
       }
       File.WriteAllText(Path.Combine(songPath, $"{shortname}.mogg.dta"), song.MoggDta.ToFileString());
       File.WriteAllText(Path.Combine(songPath, shortname + ".moggsong"), song.MoggSong.ToFileString());
-      using (var rbmid = File.OpenWrite(Path.Combine(songPath, $"{shortname}.rbmid_ps4")))
+      using (var rbmid = File.Create(Path.Combine(songPath, $"{shortname}.rbmid_ps4")))
         RBMidWriter.WriteStream(song.RBMidi, rbmid);
-      using (var rbsongFile = File.OpenWrite(Path.Combine(songPath, $"{shortname}.rbsong")))
+      using (var rbsongFile = File.Create(Path.Combine(songPath, $"{shortname}.rbsong")))
         new RBSongResourceWriter(rbsongFile).WriteStream(song.RBSong);
-      using (var songdtaFile = File.OpenWrite(Path.Combine(songPath, $"{shortname}.songdta_ps4")))
+      using (var songdtaFile = File.Create(Path.Combine(songPath, $"{shortname}.songdta_ps4")))
         SongDataWriter.WriteStream(song.SongData, songdtaFile);
       if (song.SongData.AlbumArt)
       {
-        using (var artFile = File.OpenWrite(Path.Combine(songPath, $"{shortname}.png_ps4")))
+        using (var artFile = File.Create(Path.Combine(songPath, $"{shortname}.png_ps4")))
           Texture.TextureWriter.WriteStream(song.Artwork, artFile);
       }
     }
@@ -411,6 +411,32 @@ SHORTNAMES
       }
       File.WriteAllBytes(Path.Combine(buildDir, "param.sfo"), paramSfo);
       File.WriteAllBytes(Path.Combine(buildDir, "project.gp4"), MakeGp4(pkgId, shortnames, files));
+    }
+
+    /// <summary>
+    /// Writes the files a PKG would contain, unpacked, the same layout as extracting the
+    /// PKG with a PKG editor: dir\sce_sys\param.sfo and dir\songs\&lt;shortname&gt;\...
+    /// </summary>
+    /// <summary>
+    /// Folder name for extracted output: the full content ID, or with shortName only the
+    /// 16-character part after "UP8802-CUSA02084_00-" / "EP8802-CUSA02901_00-".
+    /// </summary>
+    public static string ExtractedFolderName(string contentId, bool shortName)
+    {
+      if (!shortName) return contentId;
+      var dash = contentId.LastIndexOf('-');
+      return dash >= 0 ? contentId.Substring(dash + 1) : contentId;
+    }
+
+    public static void DLCSongsToFolder(IList<DLCSong> songs, string contentId, string desc, bool eu, string dir)
+    {
+      var sceSys = Path.Combine(dir, "sce_sys");
+      Directory.CreateDirectory(sceSys);
+      File.WriteAllBytes(Path.Combine(sceSys, "param.sfo"), MakeParamSfo(contentId, desc, eu));
+      foreach (var song in songs)
+      {
+        WriteDLCSong(song, dir);
+      }
     }
 
     /// <summary>

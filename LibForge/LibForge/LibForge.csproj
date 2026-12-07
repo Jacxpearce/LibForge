@@ -39,6 +39,14 @@
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Supplies the .NET Framework reference assemblies from NuGet, so the build doesn't need
+         the old targeting pack installed (newer Visual Studio / Build Tools don't include it). -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="MidiCS">
       <HintPath>..\..\Dependencies\MidiCS.dll</HintPath>
     </Reference>
@@ -52,6 +60,19 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CloneHero\SngFile.cs" />
+    <Compile Include="CloneHero\SongIni.cs" />
+    <Compile Include="CloneHero\CloneHeroSource.cs" />
+    <Compile Include="CloneHero\NoteChart.cs" />
+    <Compile Include="CloneHero\MidiChartReader.cs" />
+    <Compile Include="CloneHero\ChartFileReader.cs" />
+    <Compile Include="CloneHero\RockBandMidiAdapter.cs" />
+    <Compile Include="CloneHero\CloneHeroConverter.cs" />
+    <Compile Include="CloneHero\Audio\AudioSources.cs" />
+    <Compile Include="CloneHero\Audio\OggPacketReader.cs" />
+    <Compile Include="CloneHero\Audio\MoggWriter.cs" />
+    <Compile Include="CloneHero\Audio\NativeVorbis.cs" />
+    <Compile Include="CloneHero\Audio\AudioPlanner.cs" />
     <Compile Include="Ark\Archive.cs" />
     <Compile Include="Ark\ArkBuilder.cs" />
     <Compile Include="Ark\FileEntry.cs" />
@@ -118,6 +139,24 @@
     <Compile Include="Texture\TextureWriter.cs" />
     <Compile Include="Util\BinReader.cs" />
     <Compile Include="Util\WriterBase.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Native libvorbis encoder (fast path); copied into x64\ and x86\ next to the program -->
+    <None Include="..\..\Dependencies\LibForgeVorbis\x64\LibForgeVorbis.dll">
+      <Link>x64\LibForgeVorbis.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\..\Dependencies\LibForgeVorbis\x86\LibForgeVorbis.dll">
+      <Link>x86\LibForgeVorbis.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Audio codecs for Clone Hero conversion (pure managed, restored from NuGet) -->
+    <PackageReference Include="NVorbis" Version="0.10.5" />
+    <PackageReference Include="NLayer" Version="1.16.0" />
+    <PackageReference Include="Concentus" Version="2.2.2" />
+    <PackageReference Include="OggVorbisEncoder" Version="1.2.2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Dependencies\DtxCS\Library\DtxCS.csproj">
