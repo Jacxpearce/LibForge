@@ -14,9 +14,32 @@ namespace ForgeToolGUI.Inspectors
 {
   public partial class ConversionInspector : Inspector
   {
+    // Added in code rather than the designer: also write the PKG's contents as a folder
+    readonly CheckBox extractedFolderCheckBox = new CheckBox
+    {
+      AutoSize = true,
+      Location = new System.Drawing.Point(345, 90),
+      Text = "Extracted folder"
+    };
+
+    readonly CheckBox shortFolderCheckBox = new CheckBox
+    {
+      AutoSize = true,
+      Location = new System.Drawing.Point(280, 21),
+      Text = "16-Char ID",
+      Enabled = false
+    };
+
     public ConversionInspector()
     {
       InitializeComponent();
+      groupBox2.Controls.Add(extractedFolderCheckBox);
+      groupBox2.Controls.Add(shortFolderCheckBox);
+      extractedFolderCheckBox.CheckedChanged += (s, e) => shortFolderCheckBox.Enabled = extractedFolderCheckBox.Checked;
+      new ToolTip().SetToolTip(shortFolderCheckBox,
+        "Name the extracted folder with only the 16-character ID (drops the UP8802-CUSA02084_00- / EP8802-CUSA02901_00- prefix).");
+      new ToolTip().SetToolTip(extractedFolderCheckBox,
+        "Also write the files inside the PKG (sce_sys + songs) to a folder named after the content ID, next to the PKG.");
     }
 
     void ClearState()
@@ -124,6 +147,14 @@ namespace ForgeToolGUI.Inspectors
           }
           log("Building PKG...");
           PkgCreator.BuildPkg(songs, contentIdTextBox.Text, descriptionBox.Text, euCheckBox.Checked, sfd.FileName, log);
+          if (extractedFolderCheckBox.Checked)
+          {
+            var folder = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(sfd.FileName),
+              PkgCreator.ExtractedFolderName(contentIdTextBox.Text, shortFolderCheckBox.Checked));
+            log($"Writing extracted folder {folder}...");
+            PkgCreator.DLCSongsToFolder(songs, contentIdTextBox.Text, descriptionBox.Text, euCheckBox.Checked, folder);
+            log("Done!");
+          }
           foreach(var con in cons)
           {
             con.Dispose();

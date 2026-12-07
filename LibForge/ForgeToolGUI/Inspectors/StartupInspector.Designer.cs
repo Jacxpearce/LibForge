@@ -33,6 +33,7 @@ namespace ForgeToolGUI.Inspectors
             this.label1 = new System.Windows.Forms.Label();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.button2 = new System.Windows.Forms.Button();
+            this.cloneHeroButton = new System.Windows.Forms.Button();
             this.openPackageButton = new System.Windows.Forms.Button();
             this.openFolderButton = new System.Windows.Forms.Button();
             this.openFileButton = new System.Windows.Forms.Button();
@@ -72,6 +73,7 @@ namespace ForgeToolGUI.Inspectors
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableLayoutPanel1.Controls.Add(this.button2, 1, 1);
+            this.tableLayoutPanel1.Controls.Add(this.cloneHeroButton, 1, 0);
             this.tableLayoutPanel1.Controls.Add(this.openPackageButton, 0, 2);
             this.tableLayoutPanel1.Controls.Add(this.openFolderButton, 1, 2);
             this.tableLayoutPanel1.Controls.Add(this.openFileButton, 0, 0);
@@ -85,6 +87,19 @@ namespace ForgeToolGUI.Inspectors
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
             this.tableLayoutPanel1.Size = new System.Drawing.Size(636, 342);
             this.tableLayoutPanel1.TabIndex = 3;
+            // 
+            // cloneHeroButton
+            // 
+            this.cloneHeroButton.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.cloneHeroButton.Location = new System.Drawing.Point(321, 3);
+            this.cloneHeroButton.Name = "cloneHeroButton";
+            this.cloneHeroButton.Size = new System.Drawing.Size(312, 108);
+            this.cloneHeroButton.TabIndex = 6;
+            this.cloneHeroButton.Text = "Convert Clone Hero Songs to RB4";
+            this.cloneHeroButton.UseVisualStyleBackColor = true;
+            this.cloneHeroButton.Click += new System.EventHandler(this.cloneHeroButton_Click);
             // 
             // button2
             // 
@@ -160,5 +175,6 @@ namespace ForgeToolGUI.Inspectors
     private System.Windows.Forms.Button openPackageButton;
     private System.Windows.Forms.Button openFolderButton;
     private System.Windows.Forms.Button button2;
+    private System.Windows.Forms.Button cloneHeroButton;
   }
 }

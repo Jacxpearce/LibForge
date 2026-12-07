@@ -61,5 +61,10 @@ namespace ForgeToolGUI.Inspectors
     {
       fb.VRConverter();
     }
+
+    private void cloneHeroButton_Click(object sender, EventArgs e)
+    {
+      fb.OpenCloneHeroConverter();
+    }
   }
 }

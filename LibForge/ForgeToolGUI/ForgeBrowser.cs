@@ -260,6 +260,14 @@ namespace ForgeToolGUI
     {
       OpenTab(new Inspectors.ConversionInspector(), "CON to PKG Conversion");
     }
+    public void OpenCloneHeroConverter()
+    {
+      OpenTab(new Inspectors.CloneHeroConversionInspector(), "Clone Hero to PKG Conversion");
+    }
+    private void convertCloneHeroToPKGToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+      OpenCloneHeroConverter();
+    }
     public void VRConverter()
     {
       OpenTab(new Inspectors.VRConversionInspector(), "Con to VR Conversion");

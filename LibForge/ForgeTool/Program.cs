@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
+using System.Linq;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
@@ -10,6 +12,7 @@ using GameArchives;
 using GameArchives.STFS;
 using LibForge;
 using LibForge.Ark;
+using LibForge.CloneHero;
 using LibForge.CSV;
 using LibForge.Lipsync;
 using LibForge.Mesh;
@@ -325,6 +328,175 @@ namespace ForgeTool
             }
           }
           break;
+        case "ch2gp4":
+          makepkg = false;
+          goto case "ch2pkg";
+        case "ch2folder":
+        case "ch2pkg":
+          {
+            // what to write: a PKG, an extracted folder (the files inside the PKG), or both
+            bool writePkg = makepkg && args[0] != "ch2folder";
+            bool writeFolder = args[0] == "ch2folder";
+            bool shortFolderName = false;
+            var i = 1;
+            bool eu = false, padVols = true;
+            string pkgId = null, pkgDesc = null;
+            float quality = 0.7f;
+            int jobs = 0;
+            for (; i < args.Length; i++)
+            {
+              switch (args[i])
+              {
+                case "--scee":
+                  eu = true;
+                  continue;
+                case "--id":
+                  pkgId = args[++i];
+                  continue;
+                case "--desc":
+                  pkgDesc = args[++i];
+                  continue;
+                case "--quality":
+                  quality = float.Parse(args[++i], CultureInfo.InvariantCulture);
+                  continue;
+                case "--no-volume-pad":
+                  padVols = false;
+                  continue;
+                case "--jobs":
+                  jobs = int.Parse(args[++i], CultureInfo.InvariantCulture);
+                  continue;
+                case "--folder":
+                  writeFolder = true;
+                  continue;
+                case "--16-char-id":
+                case "--short-folder-name":
+                  shortFolderName = true;
+                  continue;
+              }
+              break;
+            }
+            if (args.Length - i < 2)
+            {
+              Usage();
+              return;
+            }
+            var dest = args[args.Length - 1];
+            var inputs = new List<string>();
+            for (var j = i; j < args.Length - 1; j++)
+              inputs.AddRange(CloneHeroSource.FindSongs(args[j]));
+            inputs = inputs.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (inputs.Count == 0)
+            {
+              Console.WriteLine("No Clone Hero songs (folders with notes.mid/notes.chart, or .sng files) were found.");
+              return;
+            }
+            Console.WriteLine($"Found {inputs.Count} song(s).");
+            var options = new CloneHeroConvertOptions
+            {
+              WorkDir = Path.Combine(Path.GetTempPath(), "forgetool_ch_" + Guid.NewGuid().ToString("N")),
+              AudioQuality = quality,
+              PadVolumes = padVols
+            };
+            if (jobs > 0) options.MaxParallelSongs = jobs;
+            try
+            {
+              var songs = CloneHeroConverter.ConvertSongs(inputs, options, Console.WriteLine);
+              if (songs.Count == 0)
+              {
+                Console.WriteLine("No songs could be converted.");
+                return;
+              }
+              var datas = songs.Select(s => s.SongData).ToList();
+              var identifier = pkgId == null
+                ? PkgCreator.GenId(datas)
+                : new System.Text.RegularExpressions.Regex("[^a-zA-Z0-9]").Replace(pkgId, "").ToUpperInvariant();
+              if (identifier.Length != 16)
+              {
+                Console.WriteLine("Error: --id must be exactly 16 letters or digits.");
+                return;
+              }
+              var contentId = eu ? $"EP8802-CUSA02901_00-{identifier}" : $"UP8802-CUSA02084_00-{identifier}";
+              var desc = pkgDesc ?? PkgCreator.GenDesc(datas);
+              Directory.CreateDirectory(dest);
+              if (writeFolder)
+              {
+                var folder = Path.Combine(dest, PkgCreator.ExtractedFolderName(contentId, shortFolderName));
+                PkgCreator.DLCSongsToFolder(songs, contentId, desc, eu, folder);
+                Console.WriteLine($"Wrote extracted files to {folder}");
+              }
+              if (writePkg)
+              {
+                var pkgPath = Path.Combine(dest, contentId + ".pkg");
+                Console.WriteLine($"Building {pkgPath}...");
+                PkgCreator.BuildPkg(songs, contentId, desc, eu, pkgPath, Console.WriteLine);
+              }
+              else if (!makepkg)
+              {
+                PkgCreator.DLCSongsToGP4(songs, contentId, desc, dest, eu);
+                Console.WriteLine($"Wrote project.gp4 and song files to {dest}");
+              }
+              Console.WriteLine($"Converted {songs.Count} of {inputs.Count} song(s).");
+            }
+            finally
+            {
+              if (Directory.Exists(options.WorkDir))
+                Directory.Delete(options.WorkDir, true);
+            }
+          }
+          break;
+        case "con2folder":
+          {
+            // con2folder [--scee] [--id ID] [--desc DESC] <input_con_or_folder> <output_dir>
+            var i = 1;
+            bool eu = false, shortFolderName = false;
+            string pkgId = null, pkgDesc = null;
+            for (; i < args.Length; i++)
+            {
+              if (args[i] == "--scee") { eu = true; continue; }
+              if (args[i] == "--16-char-id" || args[i] == "--short-folder-name") { shortFolderName = true; continue; }
+              if (args[i] == "--id") { pkgId = args[++i]; continue; }
+              if (args[i] == "--desc") { pkgDesc = args[++i]; continue; }
+              break;
+            }
+            if (args.Length - i != 2)
+            {
+              Usage();
+              return;
+            }
+            var input = args[i];
+            var dest = args[i + 1];
+            var conFiles = Directory.Exists(input) ? Directory.EnumerateFiles(input).ToList() : new List<string> { input };
+            var songs = new List<DLCSong>();
+            foreach (var conFilename in conFiles)
+            {
+              var file = GameArchives.Util.LocalFile(conFilename);
+              if (STFSPackage.IsSTFS(file) != PackageTestResult.YES)
+              {
+                Console.WriteLine($"Skipping \"{conFilename}\": not a CON file");
+                continue;
+              }
+              var con = STFSPackage.OpenFile(file);
+              if (con.Type != STFSType.CON)
+              {
+                Console.WriteLine($"Skipping \"{conFilename}\": not a CON file");
+                continue;
+              }
+              Console.WriteLine($"Converting {conFilename}...");
+              songs.AddRange(PkgCreator.ConvertDLCPackage(con.RootDirectory.GetDirectory("songs"), true, Console.WriteLine));
+            }
+            if (songs.Count == 0)
+            {
+              Console.WriteLine("No songs could be converted.");
+              return;
+            }
+            var datas = songs.Select(s => s.SongData).ToList();
+            var identifier = pkgId ?? PkgCreator.GenId(datas);
+            var contentId = eu ? $"EP8802-CUSA02901_00-{identifier}" : $"UP8802-CUSA02084_00-{identifier}";
+            var folder = Path.Combine(dest, PkgCreator.ExtractedFolderName(contentId, shortFolderName));
+            PkgCreator.DLCSongsToFolder(songs, contentId, pkgDesc ?? PkgCreator.GenDesc(datas), eu, folder);
+            Console.WriteLine($"Wrote extracted files to {folder}");
+          }
+          break;
         case "con2rbvr":
         case "con2vr":
           {
@@ -572,6 +744,19 @@ namespace ForgeTool
       Console.WriteLine("       --scee : make an EU package");
       Console.WriteLine("       --id <16CHARIDENTIFIER> : set the customizable part of the Package ID/Filename");
       Console.WriteLine("       --desc \"Package Description\" : set the description of the package");
+      Console.WriteLine("  ch2pkg [--scee] [--id 16CHARIDENTIFIER] [--desc \"Package Description\"] [--quality 0.7] [--jobs N] [--no-volume-pad] <input...> <output_dir>");
+      Console.WriteLine("   - converts Clone Hero songs (song folders, .sng files, or a folder of them) to a PS4 PKG");
+      Console.WriteLine("       --quality <-0.1 to 1.0> : Vorbis audio quality (default 0.7)");
+      Console.WriteLine("       --jobs <N> : how many songs to convert at once (default: CPU cores, max 6)");
+      Console.WriteLine("       --no-volume-pad : don't lower audio volume by 3 dB");
+      Console.WriteLine("       --folder : also write the extracted PKG contents (sce_sys\\, songs\\) to <output_dir>\\<content id>");
+      Console.WriteLine("       --16-char-id : name that folder with only the 16-char ID (no UP8802-CUSA02084_00- prefix)");
+      Console.WriteLine("  ch2folder [same options as ch2pkg] <input...> <output_dir>");
+      Console.WriteLine("   - like ch2pkg, but only writes the extracted PKG contents to <output_dir>\\<content id>");
+      Console.WriteLine("  ch2gp4 [same options as ch2pkg] <input...> <output_dir>");
+      Console.WriteLine("   - like ch2pkg, but writes a .gp4 project and song files instead of a PKG");
+      Console.WriteLine("  con2folder [--scee] [--id 16CHARIDENTIFIER] [--desc \"Package Description\"] [--16-char-id] <input_con_or_folder> <output_dir>");
+      Console.WriteLine("   - converts CON customs and writes the extracted PKG contents to <output_dir>\\<content id>");
       Console.WriteLine("  con2rbvr [--noark] [--prefix PREFIX] <input_con> <output_dir>");
       Console.WriteLine("   - converts a CON custom to a RBVR custom in the given game directory");
       Console.WriteLine("       --noark : creates a songs folder to be used with patchcreator in arkhelper instead of a DLC ARK");
