@@ -184,6 +184,12 @@ namespace LibForge.CloneHero.Audio
       var back = Mix(backing.ToArray());
       if (back != null)
         plan.Stems.Add(new AudioStem { Role = "backing", Channels = 2, Source = back });
+      // libvorbis encodes six channels as 5.1: its sixth is the LFE, kept to the lowest
+      // frequencies, so the last stem's right channel (usually the backing's) lost everything
+      // but its bass, and the band played from the left. A seventh, silent channel makes it
+      // an uncoupled stream, every channel full range.
+      if (plan.TotalChannels == 6)
+        plan.Stems.Add(new AudioStem { Role = "backing", Channels = 1, Source = new SilentSource(rate) });
       return plan;
     }
   }
