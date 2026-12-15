@@ -338,6 +338,7 @@ namespace ForgeTool
             bool writePkg = makepkg && args[0] != "ch2folder";
             bool writeFolder = args[0] == "ch2folder";
             bool shortFolderName = false;
+            string origin = null, stemsDir = null;
             var i = 1;
             bool eu = false, padVols = true;
             string pkgId = null, pkgDesc = null;
@@ -372,6 +373,12 @@ namespace ForgeTool
                 case "--short-folder-name":
                   shortFolderName = true;
                   continue;
+                case "--origin":
+                  origin = OriginCode(args[++i]);
+                  continue;
+                case "--stems":
+                  stemsDir = args[++i];
+                  continue;
               }
               break;
             }
@@ -395,6 +402,7 @@ namespace ForgeTool
             {
               WorkDir = Path.Combine(Path.GetTempPath(), "forgetool_ch_" + Guid.NewGuid().ToString("N")),
               AudioQuality = quality,
+              StemsDir = stemsDir,
               PadVolumes = padVols
             };
             if (jobs > 0) options.MaxParallelSongs = jobs;
@@ -406,6 +414,7 @@ namespace ForgeTool
                 Console.WriteLine("No songs could be converted.");
                 return;
               }
+              SetOrigin(songs, origin);
               var datas = songs.Select(s => s.SongData).ToList();
               var identifier = pkgId == null
                 ? PkgCreator.GenId(datas)
@@ -449,10 +458,11 @@ namespace ForgeTool
             // con2folder [--scee] [--id ID] [--desc DESC] <input_con_or_folder> <output_dir>
             var i = 1;
             bool eu = false, shortFolderName = false;
-            string pkgId = null, pkgDesc = null;
+            string pkgId = null, pkgDesc = null, origin = null;
             for (; i < args.Length; i++)
             {
               if (args[i] == "--scee") { eu = true; continue; }
+              if (args[i] == "--origin") { origin = OriginCode(args[++i]); continue; }
               if (args[i] == "--16-char-id" || args[i] == "--short-folder-name") { shortFolderName = true; continue; }
               if (args[i] == "--id") { pkgId = args[++i]; continue; }
               if (args[i] == "--desc") { pkgDesc = args[++i]; continue; }
@@ -489,6 +499,7 @@ namespace ForgeTool
               Console.WriteLine("No songs could be converted.");
               return;
             }
+            SetOrigin(songs, origin);
             var datas = songs.Select(s => s.SongData).ToList();
             var identifier = pkgId ?? PkgCreator.GenId(datas);
             var contentId = eu ? $"EP8802-CUSA02901_00-{identifier}" : $"UP8802-CUSA02084_00-{identifier}";
@@ -718,6 +729,33 @@ namespace ForgeTool
       }
     }
 
+    /// <summary>
+    /// A song source code for a song's game_origin (its songdta's 18 bytes, so 17 characters): lower
+    /// case letters, digits and underscores, from a name such as "Clone Hero" ("clone_hero"). Rock
+    /// Band 4 PC shows a code the game does not know as a source of its own (rb4_sources.txt names it).
+    /// </summary>
+    static string OriginCode(string text)
+    {
+      if (string.IsNullOrWhiteSpace(text)) return null;
+      var sb = new System.Text.StringBuilder();
+      foreach (var c in text.Trim().ToLowerInvariant())
+      {
+        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) sb.Append(c);
+        else if ((c == ' ' || c == '_' || c == '-') && sb.Length > 0 && sb[sb.Length - 1] != '_') sb.Append('_');
+      }
+      var code = sb.ToString().TrimEnd('_');
+      if (code.Length > 17) code = code.Substring(0, 17).TrimEnd('_');
+      return code.Length > 0 ? code : null;
+    }
+
+    /// <summary>Every song's game_origin set to <paramref name="origin"/> (none: as each song has it).</summary>
+    static void SetOrigin(IEnumerable<DLCSong> songs, string origin)
+    {
+      if (origin == null) return;
+      foreach (var song in songs) song.SongData.GameOrigin = origin;
+      Console.WriteLine($"Song source: {origin}");
+    }
+
     static void Usage()
     {
       Console.WriteLine("Usage: ForgeTool.exe <verb> [options]");
@@ -751,11 +789,13 @@ namespace ForgeTool
       Console.WriteLine("       --no-volume-pad : don't lower audio volume by 3 dB");
       Console.WriteLine("       --folder : also write the extracted PKG contents (sce_sys\\, songs\\) to <output_dir>\\<content id>");
       Console.WriteLine("       --16-char-id : name that folder with only the 16-char ID (no UP8802-CUSA02084_00- prefix)");
+      Console.WriteLine("       --origin <source> : every song's game_origin (its source in Rock Band 4 PC's song list), e.g. \"Clone Hero\"");
+      Console.WriteLine("       --stems <dir> : keep the audio stems as they are (no encoding), listed in a stem mogg for RB4Native.exe; a .sng's stems are written to <dir>");
       Console.WriteLine("  ch2folder [same options as ch2pkg] <input...> <output_dir>");
       Console.WriteLine("   - like ch2pkg, but only writes the extracted PKG contents to <output_dir>\\<content id>");
       Console.WriteLine("  ch2gp4 [same options as ch2pkg] <input...> <output_dir>");
       Console.WriteLine("   - like ch2pkg, but writes a .gp4 project and song files instead of a PKG");
-      Console.WriteLine("  con2folder [--scee] [--id 16CHARIDENTIFIER] [--desc \"Package Description\"] [--16-char-id] <input_con_or_folder> <output_dir>");
+      Console.WriteLine("  con2folder [--scee] [--id 16CHARIDENTIFIER] [--desc \"Package Description\"] [--16-char-id] [--origin SOURCE] <input_con_or_folder> <output_dir>");
       Console.WriteLine("   - converts CON customs and writes the extracted PKG contents to <output_dir>\\<content id>");
       Console.WriteLine("  con2rbvr [--noark] [--prefix PREFIX] <input_con> <output_dir>");
       Console.WriteLine("   - converts a CON custom to a RBVR custom in the given game directory");

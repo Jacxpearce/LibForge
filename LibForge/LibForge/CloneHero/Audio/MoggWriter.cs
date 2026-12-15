@@ -41,7 +41,7 @@ namespace LibForge.CloneHero.Audio
       }
       try
       {
-        var table = MakeMoggTable(pages, frames);
+        var table = MakeMoggTable(oggPath, frames);
         using (var mogg = File.Create(moggPath))
         using (var bw = new BinaryWriter(mogg))
         {
@@ -284,40 +284,91 @@ namespace LibForge.CloneHero.Audio
       return totalFrames;
     }
 
+    const int MoggBlockSize = 32768;
+
     /// <summary>
-    /// Builds the mogg seek table: for every 20000 samples, the byte offset (relative to
-    /// the Ogg data) of a page that starts at or before that sample. Same scheme as Onyx.
+    /// Builds the mogg seek table as Harmonix's own moggs have it, which the game needs to start
+    /// playing anywhere but the beginning (the song list's preview): for every 20000 samples, a byte
+    /// offset (relative to the Ogg data) on a 32 KB block boundary, and the first sample the decoder
+    /// gives when it starts reading there: the end of the first audio packet that begins on a page
+    /// at or after the block. Each entry is the last block whose sample is at or before its own. A
+    /// table pointing at page starts instead (as Onyx writes it) plays from the start, but the game
+    /// finds no preview in it. Checked against official moggs: every entry the same.
     /// </summary>
-    static List<long[]> MakeMoggTable(List<long[]> pages, long audioFrames)
+    static List<long[]> MakeMoggTable(string oggPath, long audioFrames)
     {
-      // candidate points: (page start offset, sample position at the start of that page)
-      var points = new List<long[]>();
-      long lastGranule = 0;
-      foreach (var p in pages)
-      {
-        points.Add(new[] { p[0], lastGranule });
-        if (p[1] > 0) lastGranule = p[1];
-      }
+      var points = MoggBlockPoints(File.ReadAllBytes(oggPath));
       var table = new List<long[]>();
-      var prev = new long[] { 0, 0 };
-      int idx = 0;
+      int k = 0;
       for (long cur = 0; cur < audioFrames; cur += MoggBufferSize)
       {
-        if (cur == 0)
-        {
-          // sample 0 always maps to the very start of the Ogg data, headers included
-          table.Add(new long[] { 0, 0 });
-          continue;
-        }
-        while (idx < points.Count && points[idx][1] <= cur)
-        {
-          prev = points[idx];
-          idx++;
-        }
-        table.Add(prev);
+        while (k + 1 < points.Count && points[k + 1][1] <= cur) k++;
+        table.Add(points[k]);
       }
-      if (table.Count == 0) table.Add(prev);
+      if (table.Count == 0) table.Add(points[0]);
       return table;
+    }
+
+    /// <summary>
+    /// Each 32 KB block of the Ogg data with the first sample decoded when reading starts there
+    /// (block 0: sample 0). Vorbis with two modes (short and long blocks), as libvorbis writes it: an
+    /// audio packet's first byte has its mode in bit 1, and a packet adds a quarter of the previous
+    /// packet's block size and a quarter of its own.
+    /// </summary>
+    public static List<long[]> MoggBlockPoints(byte[] ogg)
+    {
+      var firstSample = new List<long[]>(); // { page offset, end sample of the first packet starting on it }
+      int blockShort = 0, blockLong = 0, packetIndex = 0, previous = 0;
+      long granule = 0, packetPage = -1;
+      int firstByte = -1;
+      bool inPacket = false;
+      long pos = 0;
+      while (pos + 27 <= ogg.Length && ogg[pos] == 'O' && ogg[pos + 1] == 'g' && ogg[pos + 2] == 'g' && ogg[pos + 3] == 'S')
+      {
+        int segments = ogg[pos + 26];
+        long body = pos + 27 + segments;
+        long at = body;
+        for (int i = 0; i < segments; i++)
+        {
+          int length = ogg[pos + 27 + i];
+          if (!inPacket)
+          {
+            inPacket = true;
+            packetPage = pos;
+            firstByte = length > 0 && at < ogg.Length ? ogg[at] : -1;
+            if (packetIndex == 0 && at + 29 <= ogg.Length)
+            {
+              blockShort = 1 << (ogg[at + 28] & 15);
+              blockLong = 1 << (ogg[at + 28] >> 4);
+            }
+          }
+          at += length;
+          if (length < 255)
+          {
+            // a whole packet: the three headers, then audio
+            if (packetIndex >= 3 && firstByte >= 0 && (firstByte & 1) == 0)
+            {
+              int size = ((firstByte >> 1) & 1) != 0 ? blockLong : blockShort;
+              if (previous != 0) granule += previous / 4 + size / 4;
+              previous = size;
+              if (firstSample.Count == 0 || firstSample[firstSample.Count - 1][0] != packetPage)
+                firstSample.Add(new[] { packetPage, granule });
+            }
+            packetIndex++;
+            inPacket = false;
+          }
+        }
+        pos = at;
+      }
+      var points = new List<long[]> { new long[] { 0, 0 } };
+      int j = 0;
+      for (long block = MoggBlockSize; block < ogg.Length; block += MoggBlockSize)
+      {
+        while (j < firstSample.Count && firstSample[j][0] < block) j++;
+        if (j >= firstSample.Count) break;
+        points.Add(new[] { block, firstSample[j][1] });
+      }
+      return points;
     }
   }
 }

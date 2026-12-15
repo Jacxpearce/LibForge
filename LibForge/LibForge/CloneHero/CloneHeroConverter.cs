@@ -27,6 +27,12 @@ namespace LibForge.CloneHero
     public int MaxParallelSongs = Math.Max(1, Math.Min(Environment.ProcessorCount, 6));
     /// <summary>Lower all channel volumes by 3 dB, like the CON converter's default.</summary>
     public bool PadVolumes = true;
+    /// <summary>
+    /// When set, a song's audio stems are kept as they are, listed in a stem mogg for RB4Native.exe
+    /// (see <see cref="Audio.StemLayout"/>), with no encoding; a .sng's stems are written here. A song
+    /// whose stems can't be used as they are is encoded as before.
+    /// </summary>
+    public string StemsDir;
   }
 
   /// <summary>
@@ -157,16 +163,30 @@ namespace LibForge.CloneHero
       var moggPath = Path.Combine(options.WorkDir, shortname + "_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".mogg");
       AudioPlan plan;
       long frames;
-      log("mixing and encoding audio...");
-      using (plan = AudioPlanner.Plan(src, hasPart, delayMs, warn))
+      var stems = options.StemsDir == null ? null
+        : StemLayout.TryPlan(src, hasPart, delayMs, options.StemsDir, shortname, log);
+      if (stems != null)
       {
-        frames = MoggWriter.Write(plan.Stems, plan.SampleRate, moggPath, options.AudioQuality, log);
+        log("listing the audio stems (no encoding)...");
+        plan = stems.Plan;
+        frames = stems.Frames;
+        File.WriteAllText(moggPath, stems.MoggText);
+      }
+      else
+      {
+        log("mixing and encoding audio...");
+        using (plan = AudioPlanner.Plan(src, hasPart, delayMs, warn))
+        {
+          frames = MoggWriter.Write(plan.Stems, plan.SampleRate, moggPath, options.AudioQuality, log);
+        }
       }
       var songLengthMs = (int)(frames * 1000L / plan.SampleRate);
 
       // ---------- MIDI ----------
       adapter.SetDrumMix(plan.DrumMix);
       var hopoThreshold = fromChartFile ? 170 : (ini.GetInt("hopo_frequency") ?? (ini.GetBool("eighthnote_hopo", false) ? 250 : 170));
+      // Band animation (made from the chart, as Onyx does): the parts' moods as [idle]/[play] texts
+      var moods = AutoAnimation.AddMoods(chart);
       MidiCS.MidiFile mf = chart.ToMidiFile(name);
       RBMid rbmid;
       try
@@ -209,16 +229,28 @@ namespace LibForge.CloneHero
       var songDta = DTX.FromDtaString(dtaText).Array(0);
       var songData = SongDataConverter.ToSongData(songDta);
 
+      // Camera cuts and the singer's lip-sync, made from the chart (AutoAnimation)
+      var cameraCuts = AutoAnimation.CameraCuts(chart, moods, songLengthMs / 1000.0, shortname.Aggregate(17, (h, c) => h * 31 + c));
+      Lipsync.Lipsync lipsync = null;
+      try
+      {
+        lipsync = AutoAnimation.MakeLipsync(chart, songLengthMs);
+      }
+      catch (Exception e)
+      {
+        warn($"Couldn't make the lip-sync ({e.Message}); the singer's mouth won't move.");
+      }
+
       return new DLCSong
       {
         SongData = songData,
-        Lipsync = EmptyLipsync(songLengthMs),
+        Lipsync = lipsync ?? EmptyLipsync(songLengthMs),
         Mogg = GameArchives.Util.LocalFile(moggPath),
         MoggDta = PkgCreator.MakeMoggDta(songDta, options.PadVolumes ? -3.0f : 0.0f),
         MoggSong = DTX.FromDtaString($"(mogg_path \"{songData.Shortname}.mogg\")\r\n(midi_path \"{songData.Shortname}.rbmid\")\r\n"),
         RBMidi = rbmid,
         Artwork = artwork,
-        RBSong = RBSongConverter.MakeRBSong(songDta, mf)
+        RBSong = RBSongConverter.MakeRBSong(songDta, mf, cameraCuts)
       };
     }
 
@@ -320,6 +352,22 @@ namespace LibForge.CloneHero
       return "other";
     }
 
+    /// <summary>
+    /// The song's source: its song.ini's icon (Clone Hero's source icon, such as gh3), as "ch_" and the
+    /// icon (so a chart of a Rock Band game's song stays apart from that game's own songs), else
+    /// ugc_plus, which Rock Band 4 PC shows as "Customs". --origin replaces it for every song.
+    /// </summary>
+    static string OriginOf(SongIni ini)
+    {
+      var icon = (ini.GetString("icon") ?? "").Trim().ToLowerInvariant();
+      var code = new StringBuilder();
+      foreach (var c in icon)
+        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) code.Append(c);
+      if (code.Length == 0) return "ugc_plus";
+      var origin = "ch_" + code;
+      return origin.Length > 17 ? origin.Substring(0, 17) : origin;
+    }
+
     static string BuildDta(SongIni ini, string shortname, string name, string artist, AudioPlan plan,
       RockBandMidiAdapter adapter, Func<string, bool> hasPart, int songLengthMs, int previewStart, int previewEnd,
       int hopoThreshold, bool hasArt)
@@ -368,7 +416,7 @@ namespace LibForge.CloneHero
       sb.AppendLine($"  (preview {previewStart} {previewEnd})");
       sb.AppendLine($"  (song_length {songLengthMs})");
       sb.AppendLine($"  (hopo_threshold {hopoThreshold})");
-      sb.AppendLine("  (game_origin ugc_plus)");
+      sb.AppendLine($"  (game_origin {OriginOf(ini)})");
       sb.AppendLine(")");
       return sb.ToString();
     }

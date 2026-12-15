@@ -61,7 +61,7 @@ namespace LibForge.CloneHero.Audio
 
     public void Dispose()
     {
-      foreach (var s in Stems) s.Source.Dispose();
+      foreach (var s in Stems) s.Source?.Dispose();
     }
   }
 

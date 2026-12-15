@@ -68,13 +68,14 @@ namespace LibForge.RBSong
         }
     };
 
-    public static RBSongResource MakeRBSong(DtxCS.DataTypes.DataArray array, MidiFile mf)
+    /// <param name="cameraCuts">(beat, shot) camera cuts for the shot tracks; null for one wide shot</param>
+    public static RBSongResource MakeRBSong(DtxCS.DataTypes.DataArray array, MidiFile mf, List<Tuple<float, string>> cameraCuts = null)
     {
       var drumBank = array.Array("drum_bank")?.Any(1)
         .Replace("sfx", "fusion/patches")
         .Replace("_bank.milo", ".fusion")
         ?? "fusion/patches/kit01.fusion";
-      var animations = ExtractVenuePropAnimsFromMidi(mf);
+      var animations = ExtractVenuePropAnimsFromMidi(mf, cameraCuts);
       return new RBSongResource
       {
         Version = 0xE,
@@ -191,7 +192,7 @@ namespace LibForge.RBSong
       return StructValue.FromData(propKeysType, propkeys);
     }
 
-    static GameObject[] ExtractVenuePropAnimsFromMidi(MidiFile mf)
+    static GameObject[] ExtractVenuePropAnimsFromMidi(MidiFile mf, List<Tuple<float, string>> cameraCuts)
     {
       var objs = new List<GameObject>();
       short index = 1;
@@ -259,7 +260,7 @@ namespace LibForge.RBSong
       {
         AddAnimTrack(MakeAnimProps(kv.Key, kv.Value));
       }
-      foreach(var kv in ExtractVenueAnims(mf))
+      foreach(var kv in ExtractVenueAnims(mf, cameraCuts))
       {
         AddAnimTrack(MakeAnimProps(kv.Key, kv.Value));
       }
@@ -322,7 +323,7 @@ namespace LibForge.RBSong
       return ret;
     }
 
-    static Dictionary<string, List<Tuple<float, string>>> ExtractVenueAnims(MidiFile mf)
+    static Dictionary<string, List<Tuple<float, string>>> ExtractVenueAnims(MidiFile mf, List<Tuple<float, string>> cameraCuts)
     {
       var ret = new Dictionary<string, List<Tuple<float, string>>>
       {
@@ -345,6 +346,10 @@ namespace LibForge.RBSong
         {"shot_5", new List<Tuple<float, string>> {Tuple.Create(0f, "coop_all_far") }},
         {"stagekit_fog", new List<Tuple<float, string>> { Tuple.Create(0f, "off") }},
       };
+      // The same cuts for each band's shot track (no keys shots in them)
+      if (cameraCuts != null && cameraCuts.Count > 0)
+        foreach (var shot in new[] { "shot_5", "shot_bg", "shot_bk", "shot_gk" })
+          ret[shot] = cameraCuts;
 
       return ret;
     }
