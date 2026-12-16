@@ -18,6 +18,9 @@ namespace DtxCS
     public static DataArray FromPlainTextBytes(byte[] dtaBytes)
     {
       DataArray dta;
+      // A UTF-8 byte order mark (songs.dta of some customs): UTF-8, without the mark (read as 1252 it is a symbol)
+      if (dtaBytes.Length >= 3 && dtaBytes[0] == 0xEF && dtaBytes[1] == 0xBB && dtaBytes[2] == 0xBF)
+        return FromDtaString(Encoding.UTF8.GetString(dtaBytes, 3, dtaBytes.Length - 3));
       try
       {
         dta = FromDtaString(Encoding.GetEncoding(1252).GetString(dtaBytes));
