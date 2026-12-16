@@ -338,7 +338,7 @@ namespace ForgeTool
             bool writePkg = makepkg && args[0] != "ch2folder";
             bool writeFolder = args[0] == "ch2folder";
             bool shortFolderName = false;
-            string origin = null, stemsDir = null;
+            string origin = null;
             var i = 1;
             bool eu = false, padVols = true;
             string pkgId = null, pkgDesc = null;
@@ -376,9 +376,6 @@ namespace ForgeTool
                 case "--origin":
                   origin = OriginCode(args[++i]);
                   continue;
-                case "--stems":
-                  stemsDir = args[++i];
-                  continue;
               }
               break;
             }
@@ -402,7 +399,6 @@ namespace ForgeTool
             {
               WorkDir = Path.Combine(Path.GetTempPath(), "forgetool_ch_" + Guid.NewGuid().ToString("N")),
               AudioQuality = quality,
-              StemsDir = stemsDir,
               PadVolumes = padVols
             };
             if (jobs > 0) options.MaxParallelSongs = jobs;
@@ -790,7 +786,6 @@ namespace ForgeTool
       Console.WriteLine("       --folder : also write the extracted PKG contents (sce_sys\\, songs\\) to <output_dir>\\<content id>");
       Console.WriteLine("       --16-char-id : name that folder with only the 16-char ID (no UP8802-CUSA02084_00- prefix)");
       Console.WriteLine("       --origin <source> : every song's game_origin (its source in Rock Band 4 PC's song list), e.g. \"Clone Hero\"");
-      Console.WriteLine("       --stems <dir> : keep the audio stems as they are (no encoding), listed in a stem mogg for RB4Native.exe; a .sng's stems are written to <dir>");
       Console.WriteLine("  ch2folder [same options as ch2pkg] <input...> <output_dir>");
       Console.WriteLine("   - like ch2pkg, but only writes the extracted PKG contents to <output_dir>\\<content id>");
       Console.WriteLine("  ch2gp4 [same options as ch2pkg] <input...> <output_dir>");

@@ -27,12 +27,6 @@ namespace LibForge.CloneHero
     public int MaxParallelSongs = Math.Max(1, Math.Min(Environment.ProcessorCount, 6));
     /// <summary>Lower all channel volumes by 3 dB, like the CON converter's default.</summary>
     public bool PadVolumes = true;
-    /// <summary>
-    /// When set, a song's audio stems are kept as they are, listed in a stem mogg for RB4Native.exe
-    /// (see <see cref="Audio.StemLayout"/>), with no encoding; a .sng's stems are written here. A song
-    /// whose stems can't be used as they are is encoded as before.
-    /// </summary>
-    public string StemsDir;
   }
 
   /// <summary>
@@ -163,22 +157,10 @@ namespace LibForge.CloneHero
       var moggPath = Path.Combine(options.WorkDir, shortname + "_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".mogg");
       AudioPlan plan;
       long frames;
-      var stems = options.StemsDir == null ? null
-        : StemLayout.TryPlan(src, hasPart, delayMs, options.StemsDir, shortname, log);
-      if (stems != null)
+      log("mixing and encoding audio...");
+      using (plan = AudioPlanner.Plan(src, hasPart, delayMs, warn))
       {
-        log("listing the audio stems (no encoding)...");
-        plan = stems.Plan;
-        frames = stems.Frames;
-        File.WriteAllText(moggPath, stems.MoggText);
-      }
-      else
-      {
-        log("mixing and encoding audio...");
-        using (plan = AudioPlanner.Plan(src, hasPart, delayMs, warn))
-        {
-          frames = MoggWriter.Write(plan.Stems, plan.SampleRate, moggPath, options.AudioQuality, log);
-        }
+        frames = MoggWriter.Write(plan.Stems, plan.SampleRate, moggPath, options.AudioQuality, log);
       }
       var songLengthMs = (int)(frames * 1000L / plan.SampleRate);
 

@@ -346,6 +346,26 @@ namespace LibForge.RBSong
         {"shot_5", new List<Tuple<float, string>> {Tuple.Create(0f, "coop_all_far") }},
         {"stagekit_fog", new List<Tuple<float, string>> { Tuple.Create(0f, "off") }},
       };
+      // Else the MIDI's own camera cuts, its VENUE track's [coop_...] and [directed_...] texts (an RB3 venue, as Onyx
+      // makes one for a Clone Hero song)
+      if (cameraCuts == null)
+      {
+        cameraCuts = new List<Tuple<float, string>>();
+        foreach (var track in new Midi.MidiHelper().ProcessTracks(mf))
+        {
+          if (track.Name != "VENUE") continue;
+          foreach (var n in track.Items)
+          {
+            if (!(n is Midi.MidiText t)) continue;
+            var text = t.Text.Trim().TrimStart('[').TrimEnd(']');
+            // no keyboard player in Rock Band 4: its shots are left out
+            var who = text.StartsWith("coop_") ? text.Split('_')[1] : "";
+            if (text.Contains("keys") || who.Contains("k")) continue;
+            if (text.StartsWith("coop_") || text.StartsWith("directed_"))
+              cameraCuts.Add(Tuple.Create((float)n.StartTicks / mf.TicksPerQN, text));
+          }
+        }
+      }
       // The same cuts for each band's shot track (no keys shots in them)
       if (cameraCuts != null && cameraCuts.Count > 0)
         foreach (var shot in new[] { "shot_5", "shot_bg", "shot_bk", "shot_gk" })

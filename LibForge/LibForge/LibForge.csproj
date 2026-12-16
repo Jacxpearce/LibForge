@@ -71,7 +71,6 @@
     <Compile Include="CloneHero\AutoAnimation.cs" />
     <Compile Include="CloneHero\Audio\AudioSources.cs" />
     <Compile Include="CloneHero\Audio\OggPacketReader.cs" />
-    <Compile Include="CloneHero\Audio\StemLayout.cs" />
     <Compile Include="CloneHero\Audio\MoggWriter.cs" />
     <Compile Include="CloneHero\Audio\NativeVorbis.cs" />
     <Compile Include="CloneHero\Audio\AudioPlanner.cs" />
