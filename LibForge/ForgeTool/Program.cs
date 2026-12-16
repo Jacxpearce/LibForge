@@ -481,12 +481,8 @@ namespace ForgeTool
                 Console.WriteLine($"Skipping \"{conFilename}\": not a CON file");
                 continue;
               }
+              // CON, LIVE or PIRS alike (official Rock Band 2 add-ons are LIVE packages): read as they are
               var con = STFSPackage.OpenFile(file);
-              if (con.Type != STFSType.CON)
-              {
-                Console.WriteLine($"Skipping \"{conFilename}\": not a CON file");
-                continue;
-              }
               Console.WriteLine($"Converting {conFilename}...");
               songs.AddRange(PkgCreator.ConvertDLCPackage(con.RootDirectory.GetDirectory("songs"), true, Console.WriteLine));
             }
