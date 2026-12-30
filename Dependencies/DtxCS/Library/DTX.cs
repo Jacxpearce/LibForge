@@ -81,6 +81,16 @@ namespace DtxCS
     private static void ParseString(string data, DataArray root)
     {
       ParseState state = ParseState.whitespace;
+      // Some customs have a preprocessor's lines in their songs.dta, such as
+      //   ('game_origin' #ifdef CUSTOMSOURCE 'linosrb' #else 'ugc_plus' #endif)
+      // Nothing is defined here: what an #ifdef guards is left out and its #else kept, and an #ifndef the other way round.
+      if (data.Contains("#if"))
+      {
+        data = System.Text.RegularExpressions.Regex.Replace(data,
+          @"#(ifn?def)\s+\w+\s(.*?)(?:#else\b(.*?))?#endif\b",
+          m => m.Groups[1].Value == "ifdef" ? m.Groups[3].Value : m.Groups[2].Value,
+          System.Text.RegularExpressions.RegexOptions.Singleline);
+      }
       data += " "; // this ensures we parse the whole string...
       DataArray current = root;
       string tmp_literal = "";
@@ -95,6 +105,16 @@ namespace DtxCS
             switch (data[i])
             {
               case '\'':
+                // A quoted symbol goes to its closing quote, whatever is between: a space ('Linos Melendi') or a bracket
+                // ('teenangst(m83)') is a part of it. One that is not closed on its line is read up to the next space or bracket,
+                // as before.
+                var close = data.IndexOfAny(new[] { '\'', '\n' }, i + 1);
+                if (close >= 0 && data[close] == '\'')
+                {
+                  current.AddNode(DataSymbol.Symbol(data.Substring(i + 1, close - i - 1)));
+                  i = close;
+                  break;
+                }
                 tmp_literal = "";
                 state = ParseState.in_symbol;
                 break;

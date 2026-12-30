@@ -404,7 +404,7 @@ namespace LibForge.CloneHero
     }
 
     /// <summary>A lipsync file with one silent player, long enough for the song.</summary>
-    static Lipsync.Lipsync EmptyLipsync(int songLengthMs)
+    public static Lipsync.Lipsync EmptyLipsync(int songLengthMs)
     {
       var frames = Math.Max(1, songLengthMs * 30 / 1000 + 30);
       return new Lipsync.Lipsync

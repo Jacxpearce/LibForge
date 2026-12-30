@@ -88,6 +88,32 @@ namespace GameArchives.STFS
     }
 
     /// <summary>
+    /// Where the file's bytes are in the package's own file: runs of (offset, length), in order.
+    /// </summary>
+    internal List<KeyValuePair<long, long>> Extents()
+    {
+      if (dataBlocks == null)
+      {
+        dataBlocks = container.GetFileBlocks(startBlock, numBlocks, false);
+      }
+      var runs = new List<KeyValuePair<long, long>>();
+      var left = Size;
+      for (var i = 0; i < dataBlocks.Length && left > 0; i++)
+      {
+        var at = container.BlockToOffset(dataBlocks[i]);
+        var length = Math.Min(left, 0x1000);
+        left -= length;
+        var last = runs.Count - 1;
+        if (last >= 0 && runs[last].Key + runs[last].Value == at)
+          runs[last] = new KeyValuePair<long, long>(runs[last].Key, runs[last].Value + length);
+        else
+          runs.Add(new KeyValuePair<long, long>(at, length));
+      }
+      if (left > 0) throw new System.IO.InvalidDataException($"{Name} is cut short in its package");
+      return runs;
+    }
+
+    /// <summary>
     /// Returns a Stream that allows access to the file's bytes.
     /// </summary>
     /// <returns></returns>

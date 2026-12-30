@@ -13,7 +13,7 @@ using DataSymbol = DtxCS.DataTypes.DataSymbol;
 
 namespace LibForge.RBSong
 {
-  static class RBSongConverter
+  public static class RBSongConverter
   {
     static StructType vec3 = StructType.FromData(DTX.FromDtaString("define vec3 (props (x float) (y float) (z float))"));
     static StructType xfm_type = StructType.FromData(DTX.FromDtaString(

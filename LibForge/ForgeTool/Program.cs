@@ -500,6 +500,12 @@ namespace ForgeTool
             Console.WriteLine($"Wrote extracted files to {folder}");
           }
           break;
+        case "rb3con-list":
+          Rb3conServer.List(args[1], args[2], args.Length > 3 && args[3] == "anew");
+          break;
+        case "rb3con-serve":
+          Rb3conServer.Serve(args[1], args[2], args[3]);
+          break;
         case "con2rbvr":
         case "con2vr":
           {
@@ -764,6 +770,10 @@ namespace ForgeTool
       Console.WriteLine("   - converts a Forge texture to PNG");
       Console.WriteLine("  mesh2obj <input.fbx...> <output.obj>");
       Console.WriteLine("   - converts a Forge mesh to OBJ");
+      Console.WriteLine("  rb3con-list <folders.txt> <list.txt> [anew]");
+      Console.WriteLine("   - lists the songs of the CON files in the folders that folders.txt names, one per line (anew: every one opened again, changed or not)");
+      Console.WriteLine("  rb3con-serve <folders.txt> <index> <work_dir>");
+      Console.WriteLine("   - the same into an index for RB4.exe, then converts a song's parts as it asks for them on standard input");
       Console.WriteLine("  con2gp4 [--scee] [--id 16CHARIDENTIFIER] [--desc \"Package Description\"] <input_con> <output_dir>");
       Console.WriteLine("   - converts a CON custom to a .gp4 project in the given output directory");
       Console.WriteLine("       --scee : make an EU package");

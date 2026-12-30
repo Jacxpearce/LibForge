@@ -177,6 +177,14 @@ namespace GameArchives.STFS
     }
 
     /// <summary>
+    /// Where the bytes of a file of an STFS package are in the package's own file: runs of (offset, length), in order.
+    /// </summary>
+    public static System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<long, long>> ExtentsOf(IFile file)
+    {
+      return ((STFSFile)file).Extents();
+    }
+
+    /// <summary>
     /// Ensure that we dispose upon garbage collection.
     /// </summary>
     ~STFSPackage()
